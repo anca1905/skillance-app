@@ -285,14 +285,18 @@ $isAuthorized = (
       margin-bottom: 2px;
     }
     .kop-logo {
-      width: 68px;
+      width: 58px;
       text-align: center;
       vertical-align: middle;
-      padding-right: 10px;
+      padding-right: 8px;
     }
     .kop-logo img {
-      max-height: 54px;
+      max-height: 48px;
       width: auto;
+      object-fit: contain;
+    }
+    .kop-spacer {
+      width: 58px;
     }
     .kop-text {
       vertical-align: middle;
@@ -525,12 +529,13 @@ $isAuthorized = (
       <!-- KOP RESMI -->
       <table class="kop-table">
         <tr>
-          <td class="kop-logo"><img src="../../assets/img/logo_skillance_official.png" alt="Logo"></td>
+          <td class="kop-logo"><img src="../../assets/img/logo_skillance_icon.png" alt="Logo Skillance"></td>
           <td class="kop-text">
             <div class="kop-title">PT SKILLANCE DIGITAL INDONESIA</div>
             <div class="kop-sub">SKILLANCE ACADEMY & TECH ECOSYSTEM &bull; PROPOSAL KEMITRAAN KAMPUS</div>
             <div class="kop-legal">SK Menkumham RI: AHU-0019405.AH.01.01.TAHUN 2026 | NIB: 100000011940526 | KBLI 62019 & 85499</div>
           </td>
+          <td class="kop-spacer"></td>
         </tr>
       </table>
       <div class="kop-line"></div>
@@ -581,12 +586,13 @@ $isAuthorized = (
       <!-- KOP RESMI -->
       <table class="kop-table">
         <tr>
-          <td class="kop-logo"><img src="../../assets/img/logo_skillance_official.png" alt="Logo"></td>
+          <td class="kop-logo"><img src="../../assets/img/logo_skillance_icon.png" alt="Logo Skillance"></td>
           <td class="kop-text">
             <div class="kop-title">PT SKILLANCE DIGITAL INDONESIA</div>
             <div class="kop-sub">SKILLANCE ACADEMY & TECH ECOSYSTEM &bull; PROPOSAL KEMITRAAN KAMPUS</div>
             <div class="kop-legal">SK Menkumham RI: AHU-0019405.AH.01.01.TAHUN 2026 | NIB: 100000011940526 | KBLI 62019 & 85499</div>
           </td>
+          <td class="kop-spacer"></td>
         </tr>
       </table>
       <div class="kop-line"></div>
@@ -678,12 +684,13 @@ $isAuthorized = (
       <!-- KOP RESMI -->
       <table class="kop-table">
         <tr>
-          <td class="kop-logo"><img src="../../assets/img/logo_skillance_official.png" alt="Logo"></td>
+          <td class="kop-logo"><img src="../../assets/img/logo_skillance_icon.png" alt="Logo Skillance"></td>
           <td class="kop-text">
             <div class="kop-title">PT SKILLANCE DIGITAL INDONESIA</div>
             <div class="kop-sub">SKILLANCE ACADEMY & TECH ECOSYSTEM &bull; PROPOSAL KEMITRAAN KAMPUS</div>
             <div class="kop-legal">SK Menkumham RI: AHU-0019405.AH.01.01.TAHUN 2026 | NIB: 100000011940526 | KBLI 62019 & 85499</div>
           </td>
+          <td class="kop-spacer"></td>
         </tr>
       </table>
       <div class="kop-line"></div>
@@ -746,12 +753,13 @@ $isAuthorized = (
       <!-- KOP RESMI -->
       <table class="kop-table">
         <tr>
-          <td class="kop-logo"><img src="../../assets/img/logo_skillance_official.png" alt="Logo"></td>
+          <td class="kop-logo"><img src="../../assets/img/logo_skillance_icon.png" alt="Logo Skillance"></td>
           <td class="kop-text">
             <div class="kop-title">PT SKILLANCE DIGITAL INDONESIA</div>
             <div class="kop-sub">SKILLANCE ACADEMY & TECH ECOSYSTEM &bull; PROPOSAL KEMITRAAN KAMPUS</div>
             <div class="kop-legal">SK Menkumham RI: AHU-0019405.AH.01.01.TAHUN 2026 | NIB: 100000011940526 | KBLI 62019 & 85499</div>
           </td>
+          <td class="kop-spacer"></td>
         </tr>
       </table>
       <div class="kop-line"></div>

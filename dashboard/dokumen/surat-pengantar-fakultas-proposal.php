@@ -170,14 +170,18 @@ $isAuthorized = (
       margin-bottom: 3px;
     }
     .kop-logo {
-      width: 78px;
+      width: 60px;
       text-align: center;
       vertical-align: middle;
-      padding-right: 12px;
+      padding-right: 10px;
     }
     .kop-logo img {
-      max-height: 66px;
+      max-height: 52px;
       width: auto;
+      object-fit: contain;
+    }
+    .kop-spacer {
+      width: 60px;
     }
     .kop-text {
       vertical-align: middle;
@@ -370,7 +374,7 @@ $isAuthorized = (
     <table class="kop-table">
       <tr>
         <td class="kop-logo">
-          <img src="../../assets/img/logo_skillance_official.png" alt="Logo PT Skillance">
+          <img src="../../assets/img/logo_skillance_icon.png" alt="Logo PT Skillance">
         </td>
         <td class="kop-text">
           <div class="kop-title">PT SKILLANCE DIGITAL INDONESIA</div>
@@ -384,6 +388,7 @@ $isAuthorized = (
             Portal: https://skillance.cloud | Academy: https://academy.skillance.cloud | Email: partnership@skillance.cloud
           </div>
         </td>
+        <td class="kop-spacer"></td>
       </tr>
     </table>
     <div class="kop-line"></div>
