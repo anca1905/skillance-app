@@ -74,6 +74,11 @@ $currentUserRole = $_SESSION['user_role'] ?? 'admin';
                 </a>
             </li>
             <li class="nav-item">
+                <a href="<?= $dashRoot ?>aset/index.php" class="nav-link <?= $activeMenu === 'aset' ? 'active fw-bold text-navy' : '' ?>">
+                    <i class="fa-solid fa-barcode text-primary"></i> Inventaris & Stiker Aset
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="<?= $dashRoot ?>profile.php" class="nav-link text-warning <?= $activeMenu === 'profile' ? 'active' : '' ?>">
                     <i class="fa-solid fa-user-gear"></i> Profil Saya & Sandi
                 </a>
@@ -138,6 +143,11 @@ $currentUserRole = $_SESSION['user_role'] ?? 'admin';
             <li class="nav-item">
                 <a href="<?= $dashRoot ?>dokumen/index.php" class="nav-link <?= $activeMenu === 'dokumen' ? 'active fw-bold text-navy' : '' ?>">
                     <i class="fa-solid fa-folder-closed text-warning"></i> Dokumen MoU & PKS
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?= $dashRoot ?>aset/index.php" class="nav-link <?= $activeMenu === 'aset' ? 'active fw-bold text-navy' : '' ?>">
+                    <i class="fa-solid fa-barcode text-primary"></i> Inventaris & Stiker Aset
                 </a>
             </li>
             <li class="nav-item">
