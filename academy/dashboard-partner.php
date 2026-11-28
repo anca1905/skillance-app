@@ -566,7 +566,7 @@ $seoBreadcrumbs = [
                                     <p class="fw-bold mb-4"><?= htmlspecialchars($partner['organization']) ?></p>
                                     <div class="mb-2" style="height: 60px;">
                                         <!-- Placeholder ttd ormawa -->
-                                        <div class="text-muted font-signature pt-3" style="font-size: 1.8rem;">Muhammad Salman</div>
+                                        <div class="text-muted font-signature pt-3" style="font-size: 1.6rem;">Muhammad Salman Ramadhan</div>
                                     </div>
                                     <p class="fw-bold mb-0 text-decoration-underline"><?= htmlspecialchars($partner['signers']['org']['name']) ?></p>
                                     <small class="text-muted d-block"><?= htmlspecialchars($partner['signers']['org']['id_number']) ?></small>

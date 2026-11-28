@@ -208,6 +208,10 @@ $seoKeywords = 'sertifikat tripartit, skpi usn kolaka, skillance academy, ukm ms
             min-height: 14px;
         }
 
+        .font-signature {
+            font-family: 'Great Vibes', cursive;
+        }
+
         /* Navigation Tab Pill */
         .nav-pills .nav-link {
             border-radius: 50rem;
@@ -418,7 +422,7 @@ $seoKeywords = 'sertifikat tripartit, skpi usn kolaka, skillance academy, ukm ms
                         <!-- TTD 3: UKM MSC -->
                         <div class="sig-col">
                             <div class="sig-graphic-area">
-                                <div class="font-signature text-navy" style="font-size: 1.65rem; line-height: 1; padding-bottom: 2px;">Muhammad Salman</div>
+                                <div class="font-signature text-navy" style="font-size: 1.45rem; line-height: 1; padding-bottom: 2px;">Muhammad Salman Ramadhan</div>
                             </div>
                             <div class="sig-line"></div>
                             <div class="sig-name">

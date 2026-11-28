@@ -33,7 +33,7 @@ if (!function_exists('getPartnersList')) {
                         'id_number' => 'NIB. 100000011940526'
                     ],
                     'org' => [
-                        'name' => 'Muhammad Salman',
+                        'name' => 'Muhammad Salman Ramadhan',
                         'title' => 'Ketua Umum',
                         'company' => 'UKM Multimedia Study Club (MSC)',
                         'id_number' => 'NIM. 22024014018'

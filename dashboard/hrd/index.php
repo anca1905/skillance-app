@@ -261,7 +261,7 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                         <form id="formUser">
                             <div class="mb-2">
                                 <label class="form-label small fw-bold text-muted mb-1">NAMA LENGKAP</label>
-                                <input type="text" class="form-control form-control-sm" id="userName" placeholder="Contoh: Muhammad Salman" required>
+                                <input type="text" class="form-control form-control-sm" id="userName" placeholder="Contoh: Muhammad Salman Ramadhan" required>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label small fw-bold text-muted mb-1">EMAIL LOGIN</label>

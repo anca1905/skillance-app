@@ -850,7 +850,7 @@ $isAuthorized = (
               <strong>PIHAK II (ORMAWA)</strong><br>
               UKM Multimedia Study Club (MSC)
               <div style="height: 60px; margin: 4px auto;"></div>
-              <strong><u>MUHAMMAD SALMAN</u></strong><br>
+              <strong><u>MUHAMMAD SALMAN RAMADHAN</u></strong><br>
               Ketua Umum UKM MSC
             </td>
             <td style="width: 33.3%; vertical-align: top;">

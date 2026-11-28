@@ -740,7 +740,7 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
         </tr>
         <tr>
           <td style="vertical-align: top; font-weight: bold;">II.</td>
-          <td style="vertical-align: top; font-weight: bold;">Muhammad Salman</td>
+          <td style="vertical-align: top; font-weight: bold;">Muhammad Salman Ramadhan</td>
           <td style="vertical-align: top;">:</td>
           <td style="vertical-align: top;">Ketua Umum UKM Multimedia Study Club (MSC), bertindak untuk dan atas nama <strong>UKM MSC Universitas Sembilanbelas November Kolaka</strong>, selanjutnya disebut sebagai <strong>PIHAK KEDUA (ORMAWA PENYELENGGARA)</strong>.</td>
         </tr>
@@ -802,7 +802,7 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
             <strong>PIHAK KEDUA (ORMAWA)</strong><br>
             UKM Multimedia Study Club (MSC)
             <div style="height: 65px; margin: 5px auto;"></div>
-            <strong><u>MUHAMMAD SALMAN</u></strong><br>
+            <strong><u>MUHAMMAD SALMAN RAMADHAN</u></strong><br>
             Ketua Umum UKM MSC
           </td>
           <td style="width: 33.3%; vertical-align: top;">
