@@ -861,8 +861,8 @@ $isAuthorized = (
                   Tanda Tangan &amp; Cap Fakultas
                 </div>
               </div>
-              <strong><u>Dr. Ir. Suharman, S.T., M.Kom.</u></strong><br>
-              Wakil Dekan Bid. Kemahasiswaan
+              <strong><u>Anjar Pradipta, S.Kom., M.Kom.</u></strong><br>
+              Wakil Dekan Bid. Kemahasiswaan &amp; Kerjasama
             </td>
           </tr>
         </table>

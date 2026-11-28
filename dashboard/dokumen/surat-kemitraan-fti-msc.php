@@ -746,7 +746,7 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
         </tr>
         <tr>
           <td style="vertical-align: top; font-weight: bold;">III.</td>
-          <td style="vertical-align: top; font-weight: bold;">Dr. Ir. Suharman, S.T., M.Kom.</td>
+          <td style="vertical-align: top; font-weight: bold;">Anjar Pradipta, S.Kom., M.Kom.</td>
           <td style="vertical-align: top;">:</td>
           <td style="vertical-align: top;">Wakil Dekan Bidang Kemahasiswaan & Kerjasama, bertindak untuk dan atas nama <strong>Fakultas Teknologi Informasi Universitas Sembilanbelas November Kolaka</strong>, selanjutnya disebut sebagai <strong>PIHAK KETIGA (FAKULTAS)</strong>.</td>
         </tr>
@@ -813,8 +813,8 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
                 Tanda Tangan & Cap Fakultas
               </div>
             </div>
-            <strong><u>Dr. Ir. Suharman, S.T., M.Kom.</u></strong><br>
-            Wakil Dekan Bid. Kemahasiswaan
+            <strong><u>Anjar Pradipta, S.Kom., M.Kom.</u></strong><br>
+            Wakil Dekan Bid. Kemahasiswaan &amp; Kerjasama
           </td>
         </tr>
       </table>

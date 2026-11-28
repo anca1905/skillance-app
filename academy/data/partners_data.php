@@ -39,10 +39,10 @@ if (!function_exists('getPartnersList')) {
                         'id_number' => 'NIM. 22024014018'
                     ],
                     'faculty' => [
-                        'name' => 'Dr. Ir. Suharman, S.T., M.Kom.',
+                        'name' => 'Anjar Pradipta, S.Kom., M.Kom.',
                         'title' => 'Wakil Dekan Bidang Kemahasiswaan & Kerjasama',
                         'company' => 'Fakultas Teknologi Informasi USN Kolaka',
-                        'id_number' => 'NIP. 19830712 201012 1 003'
+                        'id_number' => 'NIP. 19840407 202121 1 002'
                     ]
                 ],
                 'exclusive_tracks' => [
