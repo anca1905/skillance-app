@@ -62,6 +62,12 @@ $isAuthorized = (
         overflow: hidden !important;
         page-break-after: always !important;
       }
+      .cover-graphic-img {
+        width: 210mm !important;
+        height: 297mm !important;
+        object-fit: fill !important;
+        display: block !important;
+      }
       .paper:last-child {
         page-break-after: auto !important;
       }
@@ -172,6 +178,13 @@ $isAuthorized = (
       overflow: hidden;
       background: #ffffff;
       border: 1px solid #cbd5e1;
+      display: block;
+    }
+    .cover-graphic-img {
+      width: 100%;
+      height: 100%;
+      min-height: 297mm;
+      object-fit: fill;
       display: block;
     }
     .cover-inner {
@@ -455,70 +468,7 @@ $isAuthorized = (
   <!-- HALAMAN 1: COVER PAGE                                                    -->
   <!-- ========================================================================= -->
   <div class="paper cover-page">
-    <div class="cover-inner">
-      
-      <!-- LOGO MITRA RESMI -->
-      <div class="cover-header-logos">
-        <img src="../../assets/img/logo_skillance_official.png" alt="Logo PT Skillance" title="PT Skillance Digital Indonesia">
-        <img src="../../assets/img/logo-msc.png" alt="Logo UKM MSC" title="UKM Multimedia Study Club">
-      </div>
-
-      <!-- TITLE CONTENT -->
-      <div class="cover-center-content">
-        <div class="cover-badge">
-          <i class="fa-solid fa-handshake me-1"></i> DOKUMEN PROPOSAL KEMITRAAN DUDI & KAMPUS
-        </div>
-        
-        <h1 class="cover-title">
-          PROPOSAL KEMITRAAN STRATEGIS TRIPARTIT
-        </h1>
-        
-        <div class="cover-subtitle">
-          PROGRAM PENGEMBANGAN TALENTA DIGITAL, BOOTCAMP INTENSIF 32 JP, DAN SERTIFIKASI SURAT KETERANGAN PENDAMPING IJAZAH (SKPI) BERSTANDAR INDUSTRI
-        </div>
-        
-        <div class="cover-desc">
-          "Penyelarasan Kurikulum Vokasi, Praktikum Koding Mandiri 24/7, dan Pembinaan Karir Freelance Software Developer bagi Mahasiswa Fakultas Teknologi Informasi USN Kolaka"
-        </div>
-
-        <!-- METADATA BOX -->
-        <div class="cover-meta-box">
-          <table>
-            <tr>
-              <td style="width: 140px; font-weight: bold; color: #0d2e5c;">Nomor Dokumen</td>
-              <td style="width: 12px; text-align: center;">:</td>
-              <td style="font-weight: 700;">012/PROP-SKL/FTI-MSC/XI/2026</td>
-            </tr>
-            <tr>
-              <td style="font-weight: bold; color: #0d2e5c;">Kerjasama Antara</td>
-              <td style="text-align: center;">:</td>
-              <td>
-                1. Fakultas Teknologi Informasi (FTI) &ndash; USN Kolaka<br>
-                2. UKM Multimedia Study Club (MSC USN)<br>
-                3. PT Skillance Digital Indonesia
-              </td>
-            </tr>
-            <tr>
-              <td style="font-weight: bold; color: #0d2e5c;">Fokus Kurikulum</td>
-              <td style="text-align: center;">:</td>
-              <td>Fullstack Web Architecture, RESTful API & MySQL (32 JP)</td>
-            </tr>
-            <tr>
-              <td style="font-weight: bold; color: #0d2e5c;">Tahun Pelaksanaan</td>
-              <td style="text-align: center;">:</td>
-              <td>2026 / 2027 (Periode Kemitraan 1 Tahun Kalender)</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-
-      <!-- FOOTER TEXT -->
-      <div class="cover-footer-text">
-        <strong>PT SKILLANCE DIGITAL INDONESIA</strong> &bull; SK Kemenkumham RI No. AHU-0019405.AH.01.01.TAHUN 2026<br>
-        Head Office: Jl. Pramuka No. 45, Kolaka, Sulawesi Tenggara, 93517 | Web: https://skillance.cloud | Email: partnership@skillance.cloud
-      </div>
-
-    </div>
+    <img src="../../assets/img/sampul_proposal_msc.jpg" class="cover-graphic-img" alt="Sampul Proposal Kemitraan Strategis Tripartit - FTI USN Kolaka x UKM MSC x PT Skillance">
   </div>
 
   <!-- ========================================================================= -->
