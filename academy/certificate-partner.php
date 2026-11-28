@@ -418,7 +418,7 @@ $seoKeywords = 'sertifikat tripartit, skpi usn kolaka, skillance academy, ukm ms
                         <!-- TTD 3: UKM MSC -->
                         <div class="sig-col">
                             <div class="sig-graphic-area">
-                                <div class="font-signature text-navy" style="font-size: 1.65rem; line-height: 1; padding-bottom: 2px;">Fadel Al-Farizi</div>
+                                <div class="font-signature text-navy" style="font-size: 1.65rem; line-height: 1; padding-bottom: 2px;">Muhammad Salman</div>
                             </div>
                             <div class="sig-line"></div>
                             <div class="sig-name">

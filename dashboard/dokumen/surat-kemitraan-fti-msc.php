@@ -740,7 +740,7 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
         </tr>
         <tr>
           <td style="vertical-align: top; font-weight: bold;">II.</td>
-          <td style="vertical-align: top; font-weight: bold;">Muh. Fadel Al-Farizi</td>
+          <td style="vertical-align: top; font-weight: bold;">Muhammad Salman</td>
           <td style="vertical-align: top;">:</td>
           <td style="vertical-align: top;">Ketua Umum UKM Multimedia Study Club (MSC), bertindak untuk dan atas nama <strong>UKM MSC Universitas Sembilanbelas November Kolaka</strong>, selanjutnya disebut sebagai <strong>PIHAK KEDUA (ORMAWA PENYELENGGARA)</strong>.</td>
         </tr>
@@ -794,20 +794,15 @@ if (!in_array($view, ['msc', 'fakultas', 'pks'])) {
           <td style="width: 33.3%; vertical-align: top;">
             <strong>PIHAK KESATU (INDUSTRI)</strong><br>
             PT Skillance Digital Indonesia
-            <div style="position: relative; height: 65px; margin: 5px auto;">
-              <img src="../../assets/img/stempel_skillance_navy.png" style="position: absolute; left: 20%; top: -2px; height: 68px; opacity: 0.85;">
-              <img src="../../assets/img/ttd-muh-arsyad-ramsi.png" style="position: absolute; left: 10%; top: 4px; height: 56px;">
-            </div>
+            <div style="height: 65px; margin: 5px auto;"></div>
             <strong><u>MUH. ARSYAD RAMSI</u></strong><br>
             Direktur Utama
           </td>
           <td style="width: 33.3%; vertical-align: top;">
             <strong>PIHAK KEDUA (ORMAWA)</strong><br>
             UKM Multimedia Study Club (MSC)
-            <div style="position: relative; height: 65px; margin: 5px auto; display: flex; align-items: center; justify-content: center;">
-              <span style="font-family: 'Brush Script MT', cursive; font-size: 20pt; color: #1e3a8a;">Fadel Al-Farizi</span>
-            </div>
-            <strong><u>MUH. FADEL AL-FARIZI</u></strong><br>
+            <div style="height: 65px; margin: 5px auto;"></div>
+            <strong><u>MUHAMMAD SALMAN</u></strong><br>
             Ketua Umum UKM MSC
           </td>
           <td style="width: 33.3%; vertical-align: top;">

@@ -842,20 +842,15 @@ $isAuthorized = (
             <td style="width: 33.3%; vertical-align: top;">
               <strong>PIHAK I (INDUSTRI)</strong><br>
               PT Skillance Digital Indonesia
-              <div style="position: relative; height: 60px; margin: 4px auto;">
-                <img src="../../assets/img/stempel_skillance_navy.png" style="position: absolute; left: 18%; top: -2px; height: 62px; opacity: 0.90;">
-                <img src="../../assets/img/ttd-muh-arsyad-ramsi.png" style="position: absolute; left: 10%; top: 4px; height: 50px;">
-              </div>
+              <div style="height: 60px; margin: 4px auto;"></div>
               <strong><u>MUH. ARSYAD RAMSI</u></strong><br>
               Direktur Utama
             </td>
             <td style="width: 33.3%; vertical-align: top;">
               <strong>PIHAK II (ORMAWA)</strong><br>
               UKM Multimedia Study Club (MSC)
-              <div style="position: relative; height: 60px; margin: 4px auto; display: flex; align-items: center; justify-content: center;">
-                <span style="font-family: 'Brush Script MT', cursive; font-size: 18pt; color: #1e3a8a;">Fadel Al-Farizi</span>
-              </div>
-              <strong><u>MUH. FADEL AL-FARIZI</u></strong><br>
+              <div style="height: 60px; margin: 4px auto;"></div>
+              <strong><u>MUHAMMAD SALMAN</u></strong><br>
               Ketua Umum UKM MSC
             </td>
             <td style="width: 33.3%; vertical-align: top;">

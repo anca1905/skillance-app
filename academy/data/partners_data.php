@@ -33,7 +33,7 @@ if (!function_exists('getPartnersList')) {
                         'id_number' => 'NIB. 100000011940526'
                     ],
                     'org' => [
-                        'name' => 'Muh. Fadel Al-Farizi',
+                        'name' => 'Muhammad Salman',
                         'title' => 'Ketua Umum',
                         'company' => 'UKM Multimedia Study Club (MSC)',
                         'id_number' => 'NIM. 22024014018'
