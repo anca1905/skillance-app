@@ -260,10 +260,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <div class="login-card">
         <div class="login-header">
-            <div class="d-inline-flex align-items-center justify-content-center text-warning rounded-3 mb-2" style="width: 52px; height: 52px; background-color: #0d2e5c;">
-                <i class="fa-solid fa-graduation-cap fs-3 text-warning"></i>
-            </div>
-            <h4 class="font-heading fw-bold text-navy mb-0" style="color: #0d2e5c;">SKILLANCE <span class="text-warning">ACADEMY</span></h4>
+            <a href="index.php" class="d-inline-block mb-2">
+                <img src="assets/img/logo-academy.png" alt="Skillance Academy Indonesia" style="height: 52px; width: auto; max-width: 250px;">
+            </a>
             <p class="text-muted small mb-0 mt-1">Portal Pembelajaran & Sertifikasi Digital</p>
         </div>
 

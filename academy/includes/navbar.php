@@ -129,6 +129,21 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
         color: #ffffff !important;
     }
 
+    .academy-brand-logo {
+        height: 38px;
+        width: auto;
+        max-width: 210px;
+        object-fit: contain;
+        display: block;
+        transition: height 0.2s ease;
+    }
+    @media (max-width: 575.98px) {
+        .academy-brand-logo {
+            height: 32px;
+            max-width: 160px;
+        }
+    }
+
     /* Academy Main Navbar */
     .academy-navbar {
         background-color: #ffffff;
@@ -245,16 +260,8 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
 <nav class="navbar navbar-expand-xl academy-navbar">
     <div class="container-fluid px-3 px-xl-4">
         <!-- Brand Logo -->
-        <a class="navbar-brand d-flex align-items-center gap-2 py-0 me-3 me-xl-4" href="index.php">
-            <div class="bg-navy text-gold rounded-3 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: #0d2e5c;">
-                <i class="fa-solid fa-graduation-cap fs-5 text-warning"></i>
-            </div>
-            <div>
-                <span class="fw-bold text-navy font-heading" style="font-size: 1.15rem; letter-spacing: -0.5px; color: #0d2e5c; line-height: 1.1; display: block;">
-                    SKILLANCE <span class="text-gold" style="color: #fca311;">ACADEMY</span>
-                </span>
-                <small class="d-none d-sm-block text-muted" style="font-size: 0.65rem; line-height: 1;">Pusat Belajar Koding & Portofolio</small>
-            </div>
+        <a class="navbar-brand d-flex align-items-center py-0 me-2 me-xl-4" href="index.php" title="Skillance Academy Indonesia">
+            <img src="assets/img/logo-academy.png" alt="Skillance Academy Indonesia - Pusat Belajar Koding & Portofolio" class="academy-brand-logo">
         </a>
 
         <?php if ($showTopicsToggle): ?>

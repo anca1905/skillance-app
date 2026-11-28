@@ -293,11 +293,8 @@ $seoDesc = 'Formulir pendaftaran resmi Online Bootcamp Skillance Academy dengan 
     <header class="bootcamp-topbar">
         <div class="container d-flex align-items-center justify-content-between" style="max-width: 1140px;">
             <div class="d-flex align-items-center gap-3">
-                <a href="bootcamp.php" class="bootcamp-logo-circle text-decoration-none">
-                    <i class="fa-solid fa-graduation-cap text-warning fs-5"></i>
-                </a>
-                <a href="bootcamp.php" class="text-decoration-none text-dark fw-bold small">
-                    Homepage Skillance Bootcamp
+                <a href="bootcamp.php" class="text-decoration-none">
+                    <img src="assets/img/logo-academy.png" alt="Skillance Academy Indonesia" style="height: 36px; width: auto; max-width: 190px;">
                 </a>
             </div>
             <a href="https://wa.me/6282291700778?text=Halo%20Admin%20Skillance,%20saya%20butuh%20bantuan%20pendaftaran%20bootcamp" target="_blank" class="text-decoration-none text-muted small">

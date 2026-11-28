@@ -10,14 +10,10 @@
         <div class="row g-4 mb-4">
             <!-- COL 1: BRAND INFO & TRUST -->
             <div class="col-lg-4 col-md-6">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <span class="d-inline-flex align-items-center justify-content-center bg-navy text-gold rounded-3 p-2 shadow-sm" style="width: 40px; height: 40px; background-color: #0d2e5c !important;">
-                        <i class="fa-solid fa-graduation-cap fs-5 text-warning"></i>
-                    </span>
-                    <div>
-                        <span class="fw-bold font-heading text-navy fs-5 d-block lh-1">SKILLANCE<span class="text-warning">ACADEMY</span></span>
-                        <small class="text-muted" style="font-size: 0.72rem; letter-spacing: 0.5px;">Pusat Belajar Koding & Portofolio SKPI</small>
-                    </div>
+                <div class="mb-3">
+                    <a href="index.php" class="text-decoration-none">
+                        <img src="assets/img/logo-academy.png" alt="Skillance Academy Indonesia" style="height: 42px; width: auto; max-width: 220px;" class="mb-1">
+                    </a>
                 </div>
                 <p class="text-secondary small mb-3" style="line-height: 1.7;">
                     Platform pembelajaran pemrograman interaktif, penyusunan portofolio proyek industri, dan sertifikasi kompetensi digital berstandar industri bagi mahasiswa dan calon profesional di Indonesia.
