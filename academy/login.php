@@ -268,6 +268,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="p-4 pt-2">
 
+            <?php if (!empty($_GET['notice']) && $_GET['notice'] === 'login_required'): ?>
+                <div class="alert alert-warning py-2.5 px-3 small rounded-3 mb-3 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-user-lock text-warning fs-5 flex-shrink-0"></i>
+                    <div>
+                        <strong>Wajib Login:</strong> Silakan masuk ke akun Anda terlebih dahulu untuk mengikuti ujian dan mengklaim sertifikat kelulusan resmi.
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if (!empty($errorMsg)): ?>
                 <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
                     <i class="fa-solid fa-circle-exclamation me-1"></i> <?= htmlspecialchars($errorMsg) ?>

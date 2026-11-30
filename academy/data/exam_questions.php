@@ -4,7 +4,9 @@
 
 return [
     // =========================================================================
-    // 1. SERTIFIKAT MODUL MATERI BELAJAR INDIVIDUAL (SOLOLEARN-STYLE - RP 19.000)
+    // 1. SERTIFIKAT MODUL MATERI BELAJAR INDIVIDUAL (SOLOLEARN-STYLE)
+    // HTML, CSS, JavaScript, dan PHP: Sertifikat GRATIS (Wajib Ujian & Wajib Login)
+    // Materi Lainnya: Berbayar Rp 19.000 (Jalur Spesialisasi Karir Rp 29.000 - Rp 35.000)
     // =========================================================================
 
     'html' => [
@@ -12,8 +14,9 @@ return [
         'code' => 'HTML',
         'course_id' => 'html',
         'type' => 'course',
-        'price' => 19000,
+        'price' => 0,
         'original_price' => 49000,
+        'is_free' => true,
         'duration_minutes' => 15,
         'passing_score' => 70,
         'competencies' => 'HTML5 Semantic Elements, Document Object Structure, Web Forms & Validation, Accessibility (a11y) & ARIA, SEO & Meta Viewport, Audio & Video Elements',
@@ -111,8 +114,9 @@ return [
         'code' => 'CSS',
         'course_id' => 'css',
         'type' => 'course',
-        'price' => 19000,
+        'price' => 0,
         'original_price' => 49000,
+        'is_free' => true,
         'duration_minutes' => 15,
         'passing_score' => 70,
         'competencies' => 'CSS3 Box Model, Flexbox Architecture, CSS Grid 2D, Responsive Breakpoints, Transitions & Keyframe Animations, Specificity & Custom Properties (Variables)',
@@ -230,8 +234,9 @@ return [
         'code' => 'JS',
         'course_id' => 'javascript',
         'type' => 'course',
-        'price' => 19000,
+        'price' => 0,
         'original_price' => 49000,
+        'is_free' => true,
         'duration_minutes' => 15,
         'passing_score' => 70,
         'competencies' => 'JavaScript ES6+ Syntax, Block Scoping & Immutability, DOM Manipulation & Event Handling, Array Higher-Order Functions, Async/Await & Promises, LocalStorage API',
@@ -329,8 +334,9 @@ return [
         'code' => 'PHP',
         'course_id' => 'php',
         'type' => 'course',
-        'price' => 19000,
+        'price' => 0,
         'original_price' => 49000,
+        'is_free' => true,
         'duration_minutes' => 15,
         'passing_score' => 70,
         'competencies' => 'PHP 8 Modern Syntax, Array Manipulation, Secure Database PDO / MySQLi Prepared Statements, Session & Cookie Management, Object-Oriented PHP, Error Handling',

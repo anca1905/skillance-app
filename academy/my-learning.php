@@ -927,11 +927,14 @@ $seoBreadcrumbs = [
                     <!-- SIDEBAR: REKOMENDASI MATERI & UJIAN -->
                     <div class="col-lg-4">
                         <div class="bg-white border rounded-3 p-4 shadow-sm mb-4">
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1 small fw-bold mb-2">
+                                <i class="fa-solid fa-gift me-1"></i> Sertifikat Gratis Tersedia
+                            </span>
                             <h6 class="fw-bold text-navy mb-2"><i class="fa-solid fa-award text-warning me-1"></i> Siap Menerbitkan Sertifikat?</h6>
                             <p class="text-muted small mb-3" style="line-height: 1.6;">
-                                Jika Anda telah menyelesaikan materi, uji kemampuan Anda dalam <strong>Ujian Sertifikasi Resmi (30 Menit)</strong> untuk mendapatkan nomor registrasi sertifikat digital SKPI!
+                                Modul <strong>HTML, CSS, JavaScript, dan PHP</strong> menyediakan klaim sertifikat <strong>100% Gratis</strong> melalui ujian evaluasi resmi (skor min. 70%). Uji kemampuan Anda sekarang!
                             </p>
-                            <a href="exam.php" class="btn btn-success w-100 fw-bold py-2 rounded-pill shadow-sm">
+                            <a href="exam.php" class="btn btn-success w-100 fw-bold py-2 rounded-pill shadow-sm" style="background-color: #04AA6D !important;">
                                 <i class="fa-solid fa-paper-plane me-1"></i> Ikuti Ujian Kelulusan &raquo;
                             </a>
                         </div>
@@ -1012,10 +1015,10 @@ $seoBreadcrumbs = [
                                 <div class="bg-white border rounded-4 p-5 text-center shadow-sm">
                                     <i class="fa-solid fa-certificate fs-1 text-muted mb-3"></i>
                                     <h5 class="fw-bold text-navy mb-2">Belum Ada Sertifikat yang Diraih</h5>
-                                    <p class="text-muted small mb-4" style="max-width: 520px; margin: 0 auto;">
-                                        Anda belum menyelesaikan ujian kompetensi kelulusan. Ikuti ujian 25 soal kuis dengan batas waktu 30 menit (passing grade 80%) untuk menerbitkan sertifikat digital pertama Anda!
+                                    <p class="text-muted small mb-4" style="max-width: 540px; margin: 0 auto; line-height: 1.7;">
+                                        Anda belum menyelesaikan ujian evaluasi kelulusan. Ikuti ujian 10 butir soal (durasi 15 menit, passing grade 70%) untuk materi <strong>HTML, CSS, JavaScript, dan PHP</strong> secara <strong>Gratis</strong> untuk menerbitkan sertifikat digital resmi pertama Anda!
                                     </p>
-                                    <a href="exam.php" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm">
+                                    <a href="exam.php" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" style="background-color: #04AA6D !important;">
                                         <i class="fa-solid fa-award me-1"></i> Mulai Ujian Sertifikasi Sekarang &raquo;
                                     </a>
                                 </div>

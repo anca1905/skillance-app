@@ -645,12 +645,25 @@ $seoCustomSchemaJson = json_encode([
             </div>
             
             <!-- SOLOLEARN CERTIFICATE SIDEBAR BADGE -->
-            <div class="px-3 py-2 mx-2 my-2 rounded-3 text-center shadow-sm" style="background: linear-gradient(135deg, #0d2e5c, #071a35); border: 1px solid rgba(252, 163, 17, 0.35);">
-                <div class="small text-warning fw-bold" style="font-size: 0.78rem;"><i class="fa-solid fa-graduation-cap me-1"></i> Sertifikat Resmi <?= htmlspecialchars($courseData['short_name'] ?? $courseData['name']) ?></div>
-                <div class="text-white-50 my-1" style="font-size: 0.72rem;">Khusus Mahasiswa: <strong class="text-warning">Rp 19.000</strong></div>
-                <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-warning btn-sm w-100 fw-bold rounded-pill text-navy py-1" style="font-size: 0.74rem;">
-                    Ambil Sertifikat &raquo;
-                </a>
+            <?php
+            $freeCoursesList = ['html', 'css', 'javascript', 'php'];
+            $isCurrentCourseFree = in_array($currentCourse, $freeCoursesList);
+            ?>
+            <div class="px-3 py-2 mx-2 my-2 rounded-3 text-center shadow-sm" style="background: linear-gradient(135deg, #0d2e5c, #071a35); border: 1px solid <?= $isCurrentCourseFree ? '#04AA6D' : 'rgba(252, 163, 17, 0.35)' ?>;">
+                <div class="small fw-bold" style="font-size: 0.78rem; color: <?= $isCurrentCourseFree ? '#4ade80' : '#fca311' ?>;">
+                    <i class="fa-solid fa-graduation-cap me-1"></i> Sertifikat Resmi <?= htmlspecialchars($courseData['short_name'] ?? $courseData['name']) ?>
+                </div>
+                <?php if ($isCurrentCourseFree): ?>
+                    <div class="text-white-50 my-1" style="font-size: 0.72rem;">Klaim: <strong class="text-success">GRATIS</strong> (Wajib Ujian)</div>
+                    <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-success btn-sm w-100 fw-bold rounded-pill text-white py-1 shadow-xs" style="font-size: 0.74rem; background-color: #04AA6D !important;">
+                        <i class="fa-solid fa-gift me-1"></i> Ujian & Klaim Gratis &raquo;
+                    </a>
+                <?php else: ?>
+                    <div class="text-white-50 my-1" style="font-size: 0.72rem;">Khusus Mahasiswa: <strong class="text-warning">Rp 19.000</strong></div>
+                    <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-warning btn-sm w-100 fw-bold rounded-pill text-navy py-1" style="font-size: 0.74rem;">
+                        Ambil Sertifikat &raquo;
+                    </a>
+                <?php endif; ?>
             </div>
             <nav>
                 <?php if (!empty($courseData['categories'])): ?>
@@ -737,8 +750,8 @@ $seoCustomSchemaJson = json_encode([
                     <?php endif; ?>
                 </div>
 
-                <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-sm btn-outline-warning text-dark fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" style="background-color: #fffbeb; border-color: #fca311;" title="Ambil Ujian & Sertifikat Resmi SoloLearn-Style">
-                    <i class="fa-solid fa-graduation-cap text-warning"></i> <span>Sertifikat Kelulusan Resmi (Rp 19.000)</span>
+                <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-sm <?= $isCurrentCourseFree ? 'btn-outline-success text-success' : 'btn-outline-warning text-dark' ?> fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" style="<?= $isCurrentCourseFree ? 'background-color: #f0fdf4; border-color: #04AA6D;' : 'background-color: #fffbeb; border-color: #fca311;' ?>" title="<?= $isCurrentCourseFree ? 'Ujian & Klaim Sertifikat Resmi Gratis' : 'Ambil Ujian & Sertifikat Resmi SoloLearn-Style' ?>">
+                    <i class="fa-solid fa-graduation-cap <?= $isCurrentCourseFree ? 'text-success' : 'text-warning' ?>"></i> <span>Sertifikat Kelulusan Resmi (<?= $isCurrentCourseFree ? 'Gratis' : 'Rp 19.000' ?>)</span>
                 </a>
             </div>
 
@@ -908,13 +921,13 @@ $seoCustomSchemaJson = json_encode([
                 </div>
             </div>
 
-            <!-- SOLOLEARN-STYLE CERTIFICATE CLAIM CARD (FEATURE: PAID OFFICIAL CERTIFICATE PER COURSE) -->
-            <div class="card border-0 rounded-4 shadow-sm mb-4 p-4 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #071a35 0%, #0d2e5c 60%, #1e3a8a 100%); border-left: 5px solid #fca311 !important;">
+            <!-- SOLOLEARN-STYLE CERTIFICATE CLAIM CARD (FEATURE: OFFICIAL CERTIFICATE PER COURSE) -->
+            <div class="card border-0 rounded-4 shadow-sm mb-4 p-4 text-white position-relative overflow-hidden" style="background: linear-gradient(135deg, #071a35 0%, #0d2e5c 60%, #1e3a8a 100%); border-left: 5px solid <?= $isCurrentCourseFree ? '#04AA6D' : '#fca311' ?> !important;">
                 <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 position-relative" style="z-index: 2;">
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold small shadow-sm">
-                                <i class="fa-solid fa-graduation-cap me-1"></i> SERTIFIKAT KELULUSAN RESMI
+                            <span class="badge <?= $isCurrentCourseFree ? 'bg-success' : 'bg-warning text-dark' ?> px-3 py-1 rounded-pill fw-bold small shadow-sm">
+                                <i class="fa-solid fa-graduation-cap me-1"></i> <?= $isCurrentCourseFree ? 'SERTIFIKAT KELULUSAN RESMI GRATIS' : 'SERTIFIKAT KELULUSAN RESMI' ?>
                             </span>
                             <span class="badge px-3 py-1 rounded-pill small fw-semibold" style="background-color: rgba(255, 255, 255, 0.18) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.3) !important;">
                                 <i class="fa-solid fa-bolt text-warning me-1"></i> Standar SoloLearn
@@ -924,22 +937,34 @@ $seoCustomSchemaJson = json_encode([
                             </span>
                         </div>
                         <h4 class="fw-bold mb-2 text-white font-heading">
-                            Ingin Mengantongi Sertifikat Resmi <?= htmlspecialchars($courseData['name']) ?>?
+                            Ingin Mengantongi Sertifikat Resmi <?= htmlspecialchars($courseData['name']) ?>? <?= $isCurrentCourseFree ? '<span class="text-success">(100% Gratis)</span>' : '' ?>
                         </h4>
                         <p class="text-white-50 small mb-0" style="max-width: 620px; line-height: 1.7;">
-                            Materi tutorial ini sepenuhnya <strong>Gratis</strong> untuk dipelajari dan dipraktikkan kapan saja. Jika Anda ingin mendapatkan <strong>Sertifikat Kompetensi Digital Ber-QR Code Resmi</strong> untuk portofolio SKPI kampus dan CV kerja profesional, ikuti <strong>Ujian Evaluasi 10 Soal</strong> terstandarisasi.
+                            <?php if ($isCurrentCourseFree): ?>
+                                Materi tutorial dan Sertifikat Kelulusan Resmi untuk modul ini <strong>100% Bebas Biaya (Gratis)</strong>. Untuk mengklaim dan menerbitkan sertifikat ber-QR Code atas nama Anda, Anda <strong>wajib login</strong> dan lulus <strong>Ujian Evaluasi 10 Soal (Free)</strong>.
+                            <?php else: ?>
+                                Materi tutorial ini sepenuhnya <strong>Gratis</strong> untuk dipelajari dan dipraktikkan kapan saja. Jika Anda ingin mendapatkan <strong>Sertifikat Kompetensi Digital Ber-QR Code Resmi</strong> untuk portofolio SKPI kampus dan CV kerja profesional, ikuti <strong>Ujian Evaluasi 10 Soal</strong> terstandarisasi.
+                            <?php endif; ?>
                         </p>
                     </div>
                     <div class="text-lg-end flex-shrink-0 bg-white bg-opacity-10 p-3 rounded-4 border border-white border-opacity-15">
                         <div class="small text-white-50 mb-1">Biaya Ujian & Administrasi SKPI:</div>
                         <div class="d-flex align-items-center justify-content-lg-end gap-2 mb-1">
-                            <span class="text-white-50 text-decoration-line-through small">Rp 49.000</span>
-                            <span class="fs-4 fw-bold text-warning font-heading">Rp 19.000</span>
-                            <span class="badge bg-danger rounded-pill small fw-bold">HEMAT 60%</span>
+                            <?php if ($isCurrentCourseFree): ?>
+                                <span class="text-white-50 text-decoration-line-through small">Rp 49.000</span>
+                                <span class="fs-4 fw-bold text-success font-heading">GRATIS</span>
+                                <span class="badge bg-success rounded-pill small fw-bold">100% FREE</span>
+                            <?php else: ?>
+                                <span class="text-white-50 text-decoration-line-through small">Rp 49.000</span>
+                                <span class="fs-4 fw-bold text-warning font-heading">Rp 19.000</span>
+                                <span class="badge bg-danger rounded-pill small fw-bold">HEMAT 60%</span>
+                            <?php endif; ?>
                         </div>
-                        <div class="small text-white-50 mb-3"><i class="fa-solid fa-user-graduate text-info me-1"></i> Khusus Mahasiswa & Pelajar</div>
-                        <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-warning text-navy fw-bold px-4 py-2 rounded-pill shadow w-100" style="background-color: #fca311 !important; color: #071a35 !important;">
-                            <i class="fa-solid fa-award me-1"></i> Ambil Ujian & Sertifikat &raquo;
+                        <div class="small text-white-50 mb-3">
+                            <i class="fa-solid fa-circle-check <?= $isCurrentCourseFree ? 'text-success' : 'text-info' ?> me-1"></i> <?= $isCurrentCourseFree ? 'Syarat: Wajib Login & Lulus Ujian' : 'Khusus Mahasiswa & Pelajar' ?>
+                        </div>
+                        <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn <?= $isCurrentCourseFree ? 'btn-success' : 'btn-warning text-navy' ?> fw-bold px-4 py-2 rounded-pill shadow w-100" style="<?= $isCurrentCourseFree ? 'background-color: #04AA6D !important;' : 'background-color: #fca311 !important; color: #071a35 !important;' ?>">
+                            <i class="fa-solid fa-award me-1"></i> <?= $isCurrentCourseFree ? 'Ikuti Ujian Gratis & Klaim &raquo;' : 'Ambil Ujian & Sertifikat &raquo;' ?>
                         </a>
                     </div>
                 </div>

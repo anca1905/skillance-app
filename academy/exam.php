@@ -21,6 +21,10 @@ $resultData = null;
 $errorMsg = '';
 $paymentNotice = '';
 
+// Kategori Jalur Bebas Biaya (HTML, CSS, JS, PHP): Sertifikat Gratis (Wajib Ujian & Wajib Login)
+$freeTracks = ['html', 'css', 'javascript', 'php'];
+$isCurrentTrackFree = in_array($trackKey, $freeTracks) || (!empty($trackInfo['is_free']) || ($trackInfo['price'] ?? 0) === 0);
+
 // Allowed partner & scholarship vouchers (khusus jalur yang ditanggung oleh Fakultas/UKM MSC)
 $validVouchers = ['MSC2026', 'FTIUSN2026', 'SKPI2026', 'MAHASISWA', 'SKILLANCE2026'];
 
@@ -83,65 +87,83 @@ if ($action === 'start_exam') {
 
     $isUnlocked = false;
 
-    // 1. Check Voucher Code
-    if (!empty($voucherCode) && in_array($voucherCode, $validVouchers)) {
-        $isUnlocked = true;
-        $_SESSION['unlocked_tracks'][$trackKey] = true;
-    }
-
-    // 2. Check Session Cache
-    if (!empty($_SESSION['unlocked_tracks'][$trackKey])) {
-        $isUnlocked = true;
-    }
-
-    // 2b. Check User Verified Orders in Database
-    if (!$isUnlocked && !empty($userVerifiedTracks[$trackKey])) {
-        $isUnlocked = true;
-        $_SESSION['unlocked_tracks'][$trackKey] = true;
-        if (empty($invoiceNo)) {
-            $invoiceNo = $userVerifiedTracks[$trackKey];
+    // =========================================================================
+    // 1. ATURAN JALUR GRATIS (HTML, CSS, JS, PHP): WAJIB LOGIN & UJIAN BEBAS BIAYA
+    // =========================================================================
+    if ($isCurrentTrackFree) {
+        if (!$isLoggedIn) {
+            header("Location: login.php?redirect=" . urlencode("exam.php?track=" . $trackKey) . "&notice=login_required");
+            exit();
         }
-    }
+        $isUnlocked = true;
+        if (!isset($_SESSION['unlocked_tracks'])) {
+            $_SESSION['unlocked_tracks'] = [];
+        }
+        $_SESSION['unlocked_tracks'][$trackKey] = true;
+    } else {
+        // =========================================================================
+        // 2. ATURAN JALUR BERBAYAR (SQL, FLUTTER, JAVA, PYTHON, JALUR KARIR, DLL)
+        // =========================================================================
+        // 1. Check Voucher Code
+        if (!empty($voucherCode) && in_array($voucherCode, $validVouchers)) {
+            $isUnlocked = true;
+            $_SESSION['unlocked_tracks'][$trackKey] = true;
+        }
 
-    // 3. Check Invoice Status in Database
-    if (!$isUnlocked && !empty($invoiceNo) && $conn) {
-        $invSafe = $conn->real_escape_string($invoiceNo);
-        $chkOrder = $conn->query("SELECT * FROM academy_orders WHERE invoice_no = '$invSafe' LIMIT 1");
-        if ($chkOrder && $orderRow = $chkOrder->fetch_assoc()) {
-            if ($orderRow['status'] === 'verified') {
-                $isUnlocked = true;
-                $_SESSION['unlocked_tracks'][$trackKey] = true;
-            } else {
-                $errorMsg = "Nomor Invoice <strong>" . htmlspecialchars($invoiceNo) . "</strong> berstatus <em>PENDING</em> (Menunggu konfirmasi admin 1x24 jam). Jika Anda telah transfer, silakan konfirmasi ke WhatsApp Admin atau gunakan Kode Voucher Kemitraan resmi dari Fakultas/UKM MSC.";
-                $action = 'welcome';
+        // 2. Check Session Cache
+        if (!empty($_SESSION['unlocked_tracks'][$trackKey])) {
+            $isUnlocked = true;
+        }
+
+        // 2b. Check User Verified Orders in Database
+        if (!$isUnlocked && !empty($userVerifiedTracks[$trackKey])) {
+            $isUnlocked = true;
+            $_SESSION['unlocked_tracks'][$trackKey] = true;
+            if (empty($invoiceNo)) {
+                $invoiceNo = $userVerifiedTracks[$trackKey];
             }
-        } else {
-            // Check if invoice matches pattern INV-2026-CERT-
-            if (strpos($invoiceNo, 'INV-2026-CERT-') === 0) {
-                // Auto register pending invoice if not yet in DB
-                $tPrice = intval($trackInfo['price'] ?? 19000);
-                $pTitle = $trackInfo['title'];
-                $stmt = $conn->prepare("INSERT IGNORE INTO academy_orders (invoice_no, product_id, product_title, nominal, buyer_name, status) VALUES (?, ?, ?, ?, ?, 'pending')");
-                if ($stmt) {
-                    $pid = 'cert_' . $trackKey;
-                    $stmt->bind_param("sssis", $invoiceNo, $pid, $pTitle, $tPrice, $recipientName);
-                    $stmt->execute();
-                    $stmt->close();
+        }
+
+        // 3. Check Invoice Status in Database
+        if (!$isUnlocked && !empty($invoiceNo) && $conn) {
+            $invSafe = $conn->real_escape_string($invoiceNo);
+            $chkOrder = $conn->query("SELECT * FROM academy_orders WHERE invoice_no = '$invSafe' LIMIT 1");
+            if ($chkOrder && $orderRow = $chkOrder->fetch_assoc()) {
+                if ($orderRow['status'] === 'verified') {
+                    $isUnlocked = true;
+                    $_SESSION['unlocked_tracks'][$trackKey] = true;
+                } else {
+                    $errorMsg = "Nomor Invoice <strong>" . htmlspecialchars($invoiceNo) . "</strong> berstatus <em>PENDING</em> (Menunggu konfirmasi admin 1x24 jam). Jika Anda telah transfer, silakan konfirmasi ke WhatsApp Admin atau gunakan Kode Voucher Kemitraan resmi dari Fakultas/UKM MSC.";
+                    $action = 'welcome';
                 }
-                $errorMsg = "Nomor Invoice <strong>" . htmlspecialchars($invoiceNo) . "</strong> baru saja tercatat dan sedang dalam antrean verifikasi Admin (1x24 Jam). Silakan kirimkan bukti bayar ke WA Admin atau masukkan Kode Voucher Kemitraan Kampus.";
-                $action = 'welcome';
             } else {
-                $errorMsg = "Nomor Invoice atau Kode Voucher <strong>" . htmlspecialchars($invoiceNo) . "</strong> tidak valid.";
-                $action = 'welcome';
+                // Check if invoice matches pattern INV-2026-CERT-
+                if (strpos($invoiceNo, 'INV-2026-CERT-') === 0) {
+                    // Auto register pending invoice if not yet in DB
+                    $tPrice = intval($trackInfo['price'] ?? 19000);
+                    $pTitle = $trackInfo['title'];
+                    $stmt = $conn->prepare("INSERT IGNORE INTO academy_orders (invoice_no, product_id, product_title, nominal, buyer_name, status) VALUES (?, ?, ?, ?, ?, 'pending')");
+                    if ($stmt) {
+                        $pid = 'cert_' . $trackKey;
+                        $stmt->bind_param("sssis", $invoiceNo, $pid, $pTitle, $tPrice, $recipientName);
+                        $stmt->execute();
+                        $stmt->close();
+                    }
+                    $errorMsg = "Nomor Invoice <strong>" . htmlspecialchars($invoiceNo) . "</strong> baru saja tercatat dan sedang dalam antrean verifikasi Admin (1x24 Jam). Silakan kirimkan bukti bayar ke WA Admin atau masukkan Kode Voucher Kemitraan Kampus.";
+                    $action = 'welcome';
+                } else {
+                    $errorMsg = "Nomor Invoice atau Kode Voucher <strong>" . htmlspecialchars($invoiceNo) . "</strong> tidak valid.";
+                    $action = 'welcome';
+                }
             }
         }
-    }
 
-    // If still not unlocked and user directly navigated, show payment gate
-    if (!$isUnlocked && empty($errorMsg)) {
-        // If track has a price and no unlock provided, route back to welcome with selection
-        $action = 'welcome';
-        $paymentNotice = 'Silakan lakukan pembayaran administrasi ujian via QRIS atau gunakan Kode Voucher Kemitraan Kampus di bawah ini jika ditanggung oleh Fakultas/MSC.';
+        // If still not unlocked and user directly navigated, show payment gate
+        if (!$isUnlocked && empty($errorMsg)) {
+            // If track has a price and no unlock provided, route back to welcome with selection
+            $action = 'welcome';
+            $paymentNotice = 'Silakan lakukan pembayaran administrasi ujian via QRIS atau gunakan Kode Voucher Kemitraan Kampus di bawah ini jika ditanggung oleh Fakultas/MSC.';
+        }
     }
 }
 
@@ -149,6 +171,11 @@ if ($action === 'start_exam') {
 // ACTION: SUBMIT EXAM & GENERATE OFFICIAL CERTIFICATE
 // =========================================================================
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $action === 'submit_exam') {
+    // Validasi login untuk jalur gratis agar sertifikat terikat ke akun resmi
+    if ($isCurrentTrackFree && !$isLoggedIn) {
+        header("Location: login.php?redirect=" . urlencode("exam.php?track=" . $trackKey) . "&notice=login_required");
+        exit();
+    }
     $recipientName = trim($_POST['recipient_name'] ?? '');
     $recipientEmail = trim($_POST['recipient_email'] ?? '');
     $submittedAnswers = $_POST['answers'] ?? [];
@@ -569,10 +596,15 @@ $seoBreadcrumbs = [
                 </span>
                 <h1 class="display-6 fw-bold font-heading mb-3 text-white">Ujian Kelulusan & Sertifikasi Digital Resmi</h1>
                 <p class="lead mx-auto mb-3" style="max-width: 760px; color: #cbd5e1; font-size: 1rem; line-height: 1.8;">
-                    Materi pembelajaran koding di Skillance Academy <strong>100% Gratis</strong>. Setelah memahami materi, Anda dapat mengikuti <strong>Ujian Evaluasi Berstandar Industri</strong> dan menerbitkan <strong>Sertifikat Digital Ber-QR Code Resmi</strong> yang terverifikasi publik seumur hidup di <code>verify.php</code>.
+                    Materi pembelajaran di Skillance Academy <strong>100% Gratis</strong>. Khusus materi dasar <strong>HTML, CSS, JavaScript, dan PHP</strong>, penerbitan sertifikat resmi adalah <strong>GRATIS</strong> (wajib login & lulus ujian evaluasi). Jalur spesialisasi database, mobile, dan karir tersedia secara berbayar.
                 </p>
-                <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-2 rounded-pill small text-warning border border-warning border-opacity-25">
-                    <i class="fa-solid fa-circle-check"></i> <span>Biaya Terjangkau Khusus Mahasiswa: <strong>Rp 19.000</strong> per materi (Diskon 60%)</span>
+                <div class="d-inline-flex flex-wrap justify-content-center gap-2">
+                    <span class="badge bg-success text-white px-3 py-2 rounded-pill small shadow-xs" style="background-color: #04AA6D !important;">
+                        <i class="fa-solid fa-gift me-1"></i> HTML, CSS, JS, PHP: <strong>Sertifikat Gratis (Wajib Ujian & Login)</strong>
+                    </span>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill small fw-bold shadow-xs">
+                        <i class="fa-solid fa-tag me-1"></i> Materi Lanjutan & Karir: <strong>Mulai Rp 19.000</strong>
+                    </span>
                 </div>
             </div>
         </header>
@@ -637,13 +669,13 @@ $seoBreadcrumbs = [
                                 <h4 class="fw-bold text-navy font-heading mb-1">
                                     <i class="fa-solid fa-award text-warning me-2"></i> Pilih Materi Ujian & Sertifikat
                                 </h4>
-                                <small class="text-muted">Pilih sertifikat spesifik per-materi (Gaya SoloLearn) atau Jalur Karir Komprehensif:</small>
+                                <small class="text-muted">Pilih sertifikat per-materi (HTML, CSS, JS, PHP Gratis) atau Jalur Spesialisasi Karir:</small>
                             </div>
 
                             <ul class="nav nav-pills nav-pills-custom" id="trackTabs" role="tablist">
                                 <li class="nav-item" role="presentation">
                                     <button class="nav-link active" id="tab-course-btn" data-bs-toggle="pill" data-bs-target="#tab-course-pane" type="button" role="tab">
-                                        <i class="fa-solid fa-graduation-cap me-1 text-warning"></i> Per Materi (SoloLearn - Rp 19rb)
+                                        <i class="fa-solid fa-graduation-cap me-1 text-warning"></i> Per Materi (HTML, CSS, JS, PHP Gratis | Lainnya Rp 19rb)
                                     </button>
                                 </li>
                                 <li class="nav-item" role="presentation">
@@ -662,17 +694,20 @@ $seoBreadcrumbs = [
                                 <div class="row g-3">
                                     <?php foreach ($modularCourseTracks as $k => $info): 
                                         $isModVerified = !empty($userVerifiedTracks[$k]);
+                                        $isModFree = in_array($k, $freeTracks) || (!empty($info['is_free']) || ($info['price'] ?? 0) === 0);
                                     ?>
                                         <div class="col-md-6 col-lg-4">
-                                            <div class="track-selector-card <?= ($k === $trackKey) ? 'selected' : '' ?> <?= $isModVerified ? 'border-success' : '' ?>" onclick="selectTrack('<?= $k ?>', '<?= htmlspecialchars(addslashes($info['title'])) ?>', <?= $info['price'] ?>, '<?= $info['code'] ?>', <?= $info['duration_minutes'] ?>, <?= count($info['questions']) ?>, this)">
+                                            <div class="track-selector-card <?= ($k === $trackKey) ? 'selected' : '' ?> <?= $isModFree ? 'border-primary' : ($isModVerified ? 'border-success' : '') ?>" onclick="selectTrack('<?= $k ?>', '<?= htmlspecialchars(addslashes($info['title'])) ?>', <?= $info['price'] ?>, '<?= $info['code'] ?>', <?= $info['duration_minutes'] ?>, <?= count($info['questions']) ?>, <?= $isModFree ? 'true' : 'false' ?>, this)">
                                                 <input type="radio" name="track_choice" value="<?= $k ?>" class="track-radio-input" <?= ($k === $trackKey) ? 'checked' : '' ?>>
                                                 <div>
                                                     <div class="d-flex justify-content-between align-items-center mb-2 pe-4">
                                                         <span class="badge bg-navy text-white px-2 py-1 rounded small" style="background-color: #0d2e5c; font-size: 0.72rem;"><?= $info['code'] ?></span>
-                                                        <?php if ($isModVerified): ?>
+                                                        <?php if ($isModFree): ?>
+                                                            <span class="badge bg-success rounded-pill small"><i class="fa-solid fa-gift me-1"></i> SERTIFIKAT GRATIS</span>
+                                                        <?php elseif ($isModVerified): ?>
                                                             <span class="badge bg-success rounded-pill small"><i class="fa-solid fa-circle-check me-1"></i> TERVERIFIKASI</span>
                                                         <?php else: ?>
-                                                            <span class="badge bg-danger rounded-pill small">HEMAT 60%</span>
+                                                            <span class="badge bg-warning text-dark rounded-pill small">BERBAYAR</span>
                                                         <?php endif; ?>
                                                     </div>
                                                     <h6 class="fw-bold text-navy mb-1" style="font-size: 0.95rem; line-height: 1.4;"><?= htmlspecialchars($info['title']) ?></h6>
@@ -680,8 +715,13 @@ $seoBreadcrumbs = [
                                                 </div>
                                                 <div class="pt-2 border-top mt-2 d-flex justify-content-between align-items-center">
                                                     <div>
-                                                        <small class="text-muted text-decoration-line-through" style="font-size: 0.72rem;">Rp <?= number_format($info['original_price'], 0, ',', '.') ?></small>
-                                                        <div class="fw-bold text-warning" style="font-size: 0.95rem; color: #d97706 !important;">Rp <?= number_format($info['price'], 0, ',', '.') ?></div>
+                                                        <?php if ($isModFree): ?>
+                                                            <small class="text-muted text-decoration-line-through" style="font-size: 0.72rem;">Rp <?= number_format($info['original_price'], 0, ',', '.') ?></small>
+                                                            <div class="fw-bold text-success" style="font-size: 0.95rem;">GRATIS (Rp 0)</div>
+                                                        <?php else: ?>
+                                                            <small class="text-muted text-decoration-line-through" style="font-size: 0.72rem;">Rp <?= number_format($info['original_price'], 0, ',', '.') ?></small>
+                                                            <div class="fw-bold text-warning" style="font-size: 0.95rem; color: #d97706 !important;">Rp <?= number_format($info['price'], 0, ',', '.') ?></div>
+                                                        <?php endif; ?>
                                                     </div>
                                                     <span class="small text-secondary" style="font-size: 0.74rem;"><i class="fa-regular fa-clock me-1"></i> <?= $info['duration_minutes'] ?>m / 10 Soal</span>
                                                 </div>
@@ -698,7 +738,7 @@ $seoBreadcrumbs = [
                                         $isCarVerified = !empty($userVerifiedTracks[$k]);
                                     ?>
                                         <div class="col-md-6">
-                                            <div class="track-selector-card <?= ($k === $trackKey) ? 'selected' : '' ?> <?= $isCarVerified ? 'border-success' : '' ?>" onclick="selectTrack('<?= $k ?>', '<?= htmlspecialchars(addslashes($info['title'])) ?>', <?= $info['price'] ?>, '<?= $info['code'] ?>', <?= $info['duration_minutes'] ?>, <?= count($info['questions']) ?>, this)">
+                                            <div class="track-selector-card <?= ($k === $trackKey) ? 'selected' : '' ?> <?= $isCarVerified ? 'border-success' : '' ?>" onclick="selectTrack('<?= $k ?>', '<?= htmlspecialchars(addslashes($info['title'])) ?>', <?= $info['price'] ?>, '<?= $info['code'] ?>', <?= $info['duration_minutes'] ?>, <?= count($info['questions']) ?>, false, this)">
                                                 <input type="radio" name="track_choice" value="<?= $k ?>" class="track-radio-input" <?= ($k === $trackKey) ? 'checked' : '' ?>>
                                                 <div>
                                                     <div class="d-flex justify-content-between align-items-center mb-2 pe-4">
@@ -727,10 +767,10 @@ $seoBreadcrumbs = [
 
                         </div>
 
-                        <!-- GATEWAY PEMBAYARAN & AKTIVASI UJIAN (BAYAR DULU) -->
+                        <!-- GATEWAY PEMBAYARAN & AKTIVASI UJIAN (BAYAR DULU / JALUR GRATIS) -->
                         <?php
                         $isTrackVerified = !empty($userVerifiedTracks[$trackKey]);
-                        $activeInv = $isTrackVerified ? $userVerifiedTracks[$trackKey] : $generatedInv;
+                        $activeInv = $isTrackVerified ? $userVerifiedTracks[$trackKey] : ($isCurrentTrackFree ? 'FREE-' . strtoupper($trackKey) : $generatedInv);
                         ?>
                         <div class="p-4 rounded-4 bg-light border border-2 mt-4" style="border-color: #e2e8f0 !important;" id="checkoutGateBox">
                             
@@ -748,7 +788,32 @@ $seoBreadcrumbs = [
                                         </div>
                                     </div>
 
-                                    <div class="alert alert-success border-0 rounded-3 p-3 mb-3" id="verifiedNotice" style="<?= $isTrackVerified ? '' : 'display: none;' ?>">
+                                    <!-- NOTIFIKASI JALUR GRATIS (SUDAH LOGIN) -->
+                                    <div class="alert alert-success border-0 rounded-3 p-3 mb-3 shadow-sm" id="freeTrackNotice" style="<?= ($isCurrentTrackFree && $isLoggedIn) ? '' : 'display: none;' ?>">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="fa-solid fa-gift fs-5 text-success"></i>
+                                            <strong class="text-navy">Sertifikat & Ujian 100% Bebas Biaya (Gratis)!</strong>
+                                        </div>
+                                        <div class="small text-muted">
+                                            Akun Anda (<strong><?= htmlspecialchars($defaultName) ?></strong>) telah terhubung. Ujian evaluasi ini tidak dipungut biaya apapun. Selesaikan 10 butir soal dengan skor minimal 70% untuk langsung mengklaim dan menerbitkan sertifikat digital resmi ber-QR Code atas nama Anda.
+                                        </div>
+                                    </div>
+
+                                    <!-- NOTIFIKASI WAJIB LOGIN JALUR GRATIS (BELUM LOGIN) -->
+                                    <div class="alert alert-warning border-0 rounded-3 p-3 mb-3 shadow-sm" id="loginRequiredNotice" style="<?= ($isCurrentTrackFree && !$isLoggedIn) ? '' : 'display: none;' ?>">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="fa-solid fa-user-lock fs-5 text-warning"></i>
+                                            <strong class="text-navy">Wajib Login untuk Klaim Sertifikat Gratis!</strong>
+                                        </div>
+                                        <div class="small text-muted mb-2">
+                                            Sertifikat kelulusan resmi dan ujian untuk materi ini adalah <strong>100% Gratis</strong>. Namun Anda <strong>wajib login / masuk ke akun</strong> agar sertifikat resmi dapat diterbitkan atas nama dan identitas akun Anda.
+                                        </div>
+                                        <a href="login.php?redirect=<?= urlencode('exam.php?track=' . $trackKey) ?>&notice=login_required" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 py-1 text-navy" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Masuk / Daftar Akun Sekarang &raquo;
+                                        </a>
+                                    </div>
+
+                                    <div class="alert alert-success border-0 rounded-3 p-3 mb-3" id="verifiedNotice" style="<?= (!$isCurrentTrackFree && $isTrackVerified) ? '' : 'display: none;' ?>">
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <i class="fa-solid fa-circle-check fs-5 text-success"></i>
                                             <strong class="text-navy">Pembayaran Terverifikasi & Akses Ujian Aktif</strong>
@@ -788,13 +853,17 @@ $seoBreadcrumbs = [
                                                     <strong class="text-navy" id="selectedTrackTitleDisplay"><?= htmlspecialchars($trackInfo['title']) ?></strong>
                                                 </div>
                                                 <div class="text-end">
-                                                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill" id="selectedTrackPriceDisplay">Rp <?= number_format($trackInfo['price'], 0, ',', '.') ?></span>
+                                                    <?php if ($isCurrentTrackFree): ?>
+                                                        <span class="badge bg-success text-white fw-bold px-3 py-1 rounded-pill" id="selectedTrackPriceDisplay">GRATIS (Rp 0)</span>
+                                                    <?php else: ?>
+                                                        <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill" id="selectedTrackPriceDisplay">Rp <?= number_format($trackInfo['price'], 0, ',', '.') ?></span>
+                                                    <?php endif; ?>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <!-- VOUCHER / KEMITRAAN KAMPUS INPUT -->
-                                        <div class="mb-4 p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-50" id="voucherBoxWrapper" style="<?= $isTrackVerified ? 'display: none;' : '' ?>">
+                                        <!-- VOUCHER / KEMITRAAN KAMPUS INPUT (KHUSUS JALUR BERBAYAR) -->
+                                        <div class="mb-4 p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-50" id="voucherBoxWrapper" style="<?= (!$isCurrentTrackFree && !$isTrackVerified) ? '' : 'display: none;' ?>">
                                             <label class="form-label small fw-bold text-navy d-flex justify-content-between align-items-center mb-1">
                                                 <span><i class="fa-solid fa-ticket text-warning me-1"></i> Punya Kode Voucher Kemitraan / Beasiswa?</span>
                                                 <span class="badge bg-navy text-white small" style="background: #0d2e5c; font-size: 0.68rem;">Jalur Kemitraan Kampus & UKM MSC</span>
@@ -809,15 +878,69 @@ $seoBreadcrumbs = [
                                         </div>
 
                                         <!-- START EXAM BUTTON -->
-                                        <button type="submit" class="btn <?= $isTrackVerified ? 'btn-success' : 'btn-navy' ?> btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm" id="btnSubmitExam" style="<?= $isTrackVerified ? 'background-color: #04AA6D !important;' : 'background-color: #0d2e5c !important;' ?>">
-                                            <i class="fa-solid fa-play me-2 <?= $isTrackVerified ? '' : 'text-warning' ?>"></i> <?= $isTrackVerified ? 'Masuk Ruang Ujian (Akses Terverifikasi) &raquo;' : 'Masuk Ruang Ujian Kompetensi &raquo;' ?>
-                                        </button>
+                                        <?php if ($isCurrentTrackFree): ?>
+                                            <?php if ($isLoggedIn): ?>
+                                                <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm" id="btnSubmitExam" style="background-color: #04AA6D !important;">
+                                                    <i class="fa-solid fa-play me-2"></i> Mulai Ujian Evaluasi (Gratis) &raquo;
+                                                </button>
+                                            <?php else: ?>
+                                                <button type="button" onclick="window.location.href='login.php?redirect=<?= urlencode('exam.php?track=' . $trackKey) ?>&notice=login_required'" class="btn btn-warning btn-lg fw-bold w-100 py-3 rounded-pill text-navy shadow-sm" id="btnSubmitExam" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Login Akun untuk Mulai Ujian Gratis &raquo;
+                                                </button>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <button type="submit" class="btn <?= $isTrackVerified ? 'btn-success' : 'btn-navy' ?> btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm" id="btnSubmitExam" style="<?= $isTrackVerified ? 'background-color: #04AA6D !important;' : 'background-color: #0d2e5c !important;' ?>">
+                                                <i class="fa-solid fa-play me-2 <?= $isTrackVerified ? '' : 'text-warning' ?>"></i> <?= $isTrackVerified ? 'Masuk Ruang Ujian (Akses Terverifikasi) &raquo;' : 'Masuk Ruang Ujian Kompetensi &raquo;' ?>
+                                            </button>
+                                        <?php endif; ?>
                                     </form>
                                 </div>
 
-                                <!-- RIGHT COL: QRIS BOX & VERIFIED STATUS -->
+                                <!-- RIGHT COL: FREE TRACK INFO / QRIS BOX & VERIFIED STATUS -->
                                 <div class="col-lg-5">
-                                    <div id="qrisVerifiedBoxWrapper" style="<?= $isTrackVerified ? '' : 'display: none;' ?>">
+                                    
+                                    <!-- INFO CARD JALUR GRATIS (HTML, CSS, JS, PHP) -->
+                                    <div id="freeTrackInfoBox" style="<?= $isCurrentTrackFree ? '' : 'display: none;' ?>">
+                                        <div class="p-4 bg-white border border-success rounded-4 text-center shadow-sm">
+                                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 1.6rem; background-color: #04AA6D !important;">
+                                                <i class="fa-solid fa-award"></i>
+                                            </div>
+                                            <h5 class="fw-bold text-navy mb-1">Sertifikat Kelulusan 100% Gratis</h5>
+                                            <p class="text-muted small mb-3">Tuntaskan 10 butir soal evaluasi (15 menit). Standar kelulusan adalah <strong>70%</strong>.</p>
+                                            
+                                            <div class="p-3 bg-light rounded-3 text-start small mb-3 border">
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    <i class="fa-solid fa-circle-check text-success"></i>
+                                                    <span>Biaya Ujian: <strong class="text-success">Rp 0 (Bebas Biaya)</strong></span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    <i class="fa-solid fa-circle-check text-success"></i>
+                                                    <span>Penerbitan Sertifikat: <strong class="text-success">Gratis</strong></span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    <i class="fa-solid fa-circle-check text-success"></i>
+                                                    <span>Status Login: <strong><?= $isLoggedIn ? '<span class="text-success">Terhubung (' . htmlspecialchars($defaultName) . ')</span>' : '<span class="text-danger">Wajib Login</span>' ?></strong></span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <i class="fa-solid fa-circle-check text-success"></i>
+                                                    <span>QR Code Verifikasi: <strong>Terdaftar Resmi di Sistem</strong></span>
+                                                </div>
+                                            </div>
+
+                                            <?php if (!$isLoggedIn): ?>
+                                                <a href="login.php?redirect=<?= urlencode('exam.php?track=' . $trackKey) ?>&notice=login_required" class="btn btn-warning fw-bold w-100 rounded-pill py-2.5 shadow-sm text-navy" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                                    <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Login Sekarang untuk Ikut Ujian &raquo;
+                                                </a>
+                                            <?php else: ?>
+                                                <div class="badge bg-success-subtle text-success border border-success border-opacity-25 w-100 py-2.5 rounded-pill fw-bold" style="font-size: 0.85rem;">
+                                                    <i class="fa-solid fa-circle-check me-1"></i> Akun Terverifikasi - Siap Ujian
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+
+                                    <!-- INFO CARD JALUR BERBAYAR: SUDAH VERIFIKASI -->
+                                    <div id="qrisVerifiedBoxWrapper" style="<?= (!$isCurrentTrackFree && $isTrackVerified) ? '' : 'display: none;' ?>">
                                         <div class="p-4 bg-white border border-success rounded-4 text-center shadow-sm">
                                             <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-size: 1.6rem; background-color: #04AA6D !important;">
                                                 <i class="fa-solid fa-shield-halved"></i>
@@ -830,7 +953,8 @@ $seoBreadcrumbs = [
                                         </div>
                                     </div>
 
-                                    <div class="qris-box shadow-sm" id="qrisBoxWrapper" style="<?= $isTrackVerified ? 'display: none;' : '' ?>">
+                                    <!-- QRIS BOX JALUR BERBAYAR -->
+                                    <div class="qris-box shadow-sm" id="qrisBoxWrapper" style="<?= (!$isCurrentTrackFree && !$isTrackVerified) ? '' : 'display: none;' ?>">
                                         <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2 small shadow-xs">
                                             <i class="fa-solid fa-qrcode me-1"></i> QRIS SKILLANCE STORE
                                         </span>
@@ -882,8 +1006,10 @@ Mohon diverifikasi agar akses ujian terbuka. Terima kasih!") ?>" target="_blank"
         <script>
             const verifiedTracks = <?= json_encode($userVerifiedTracks) ?>;
             const defaultGeneratedInv = '<?= $generatedInv ?>';
+            const isLoggedIn = <?= $isLoggedIn ? 'true' : 'false' ?>;
+            const freeTracksList = ['html', 'css', 'javascript', 'php'];
 
-            function selectTrack(trackKey, trackTitle, price, code, duration, qCount, el) {
+            function selectTrack(trackKey, trackTitle, price, code, duration, qCount, isFree, el) {
                 // Update selected styles
                 document.querySelectorAll('.track-selector-card').forEach(c => c.classList.remove('selected'));
                 el.classList.add('selected');
@@ -893,51 +1019,103 @@ Mohon diverifikasi agar akses ujian terbuka. Terima kasih!") ?>" target="_blank"
                 document.getElementById('formTrackKey').value = trackKey;
                 document.getElementById('selectedTrackTitleDisplay').innerText = trackTitle;
                 
-                const formattedPrice = 'Rp ' + price.toLocaleString('id-ID');
-                document.getElementById('selectedTrackPriceDisplay').innerText = formattedPrice;
-                document.getElementById('displayPriceTag').innerText = formattedPrice;
-
                 const userVerifInv = verifiedTracks[trackKey] || '';
-                const inv = userVerifInv || defaultGeneratedInv;
+                const inv = userVerifInv || (isFree ? 'FREE-' + trackKey.toUpperCase() : defaultGeneratedInv);
                 document.getElementById('formInvoiceNo').value = inv;
 
+                const freeTrackNotice = document.getElementById('freeTrackNotice');
+                const loginRequiredNotice = document.getElementById('loginRequiredNotice');
                 const verifiedNotice = document.getElementById('verifiedNotice');
                 const voucherBoxWrapper = document.getElementById('voucherBoxWrapper');
                 const qrisBoxWrapper = document.getElementById('qrisBoxWrapper');
                 const qrisVerifiedBoxWrapper = document.getElementById('qrisVerifiedBoxWrapper');
+                const freeTrackInfoBox = document.getElementById('freeTrackInfoBox');
                 const btnSubmitExam = document.getElementById('btnSubmitExam');
+                const priceBadge = document.getElementById('selectedTrackPriceDisplay');
+                const displayPriceTag = document.getElementById('displayPriceTag');
 
-                if (userVerifInv) {
-                    if (verifiedNotice) {
-                        verifiedNotice.style.display = 'block';
-                        document.getElementById('verifiedInvLabel').innerText = userVerifInv;
-                    }
+                if (isFree || price === 0 || freeTracksList.includes(trackKey)) {
+                    // JALUR GRATIS (HTML, CSS, JS, PHP)
+                    priceBadge.className = 'badge bg-success text-white fw-bold px-3 py-1 rounded-pill';
+                    priceBadge.innerText = 'GRATIS (Rp 0)';
+                    if (displayPriceTag) displayPriceTag.innerText = 'Rp 0 (Gratis)';
+
+                    if (verifiedNotice) verifiedNotice.style.display = 'none';
                     if (voucherBoxWrapper) voucherBoxWrapper.style.display = 'none';
                     if (qrisBoxWrapper) qrisBoxWrapper.style.display = 'none';
-                    if (qrisVerifiedBoxWrapper) {
-                        qrisVerifiedBoxWrapper.style.display = 'block';
-                        document.getElementById('verifiedCardInvDisplay').innerText = userVerifInv;
-                    }
-                    if (btnSubmitExam) {
-                        btnSubmitExam.className = 'btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm';
-                        btnSubmitExam.style.backgroundColor = '#04AA6D';
-                        btnSubmitExam.innerHTML = '<i class="fa-solid fa-play me-2"></i> Masuk Ruang Ujian (Akses Terverifikasi) &raquo;';
+                    if (qrisVerifiedBoxWrapper) qrisVerifiedBoxWrapper.style.display = 'none';
+                    if (freeTrackInfoBox) freeTrackInfoBox.style.display = 'block';
+
+                    if (isLoggedIn) {
+                        if (freeTrackNotice) freeTrackNotice.style.display = 'block';
+                        if (loginRequiredNotice) loginRequiredNotice.style.display = 'none';
+                        if (btnSubmitExam) {
+                            btnSubmitExam.className = 'btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm';
+                            btnSubmitExam.style.backgroundColor = '#04AA6D';
+                            btnSubmitExam.style.color = '#ffffff';
+                            btnSubmitExam.innerHTML = '<i class="fa-solid fa-play me-2"></i> Mulai Ujian Evaluasi (Gratis) &raquo;';
+                            btnSubmitExam.onclick = null;
+                        }
+                    } else {
+                        if (freeTrackNotice) freeTrackNotice.style.display = 'none';
+                        if (loginRequiredNotice) loginRequiredNotice.style.display = 'block';
+                        if (btnSubmitExam) {
+                            btnSubmitExam.className = 'btn btn-warning btn-lg fw-bold w-100 py-3 rounded-pill text-navy shadow-sm';
+                            btnSubmitExam.style.backgroundColor = '#fca311';
+                            btnSubmitExam.style.color = '#071a35';
+                            btnSubmitExam.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Login Akun untuk Mulai Ujian Gratis &raquo;';
+                            btnSubmitExam.onclick = function(e) {
+                                e.preventDefault();
+                                window.location.href = 'login.php?redirect=' + encodeURIComponent('exam.php?track=' + trackKey) + '&notice=login_required';
+                            };
+                        }
                     }
                 } else {
-                    if (verifiedNotice) verifiedNotice.style.display = 'none';
-                    if (voucherBoxWrapper) voucherBoxWrapper.style.display = 'block';
-                    if (qrisBoxWrapper) qrisBoxWrapper.style.display = 'block';
-                    if (qrisVerifiedBoxWrapper) qrisVerifiedBoxWrapper.style.display = 'none';
-                    if (btnSubmitExam) {
-                        btnSubmitExam.className = 'btn btn-navy btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm';
-                        btnSubmitExam.style.backgroundColor = '#0d2e5c';
-                        btnSubmitExam.innerHTML = '<i class="fa-solid fa-play me-2 text-warning"></i> Masuk Ruang Ujian Kompetensi &raquo;';
-                    }
-                }
+                    // JALUR BERBAYAR (SQL, FLUTTER, JAVA, PYTHON, JALUR KARIR, DLL)
+                    const formattedPrice = 'Rp ' + price.toLocaleString('id-ID');
+                    priceBadge.className = 'badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill';
+                    priceBadge.innerText = formattedPrice;
+                    if (displayPriceTag) displayPriceTag.innerText = formattedPrice;
 
-                // Update WA link
-                const name = document.getElementById('inputRecipientName').value || 'Peserta Mahasiswa';
-                const waMsg = `Halo Admin Skillance Academy (0822-9170-0778),
+                    if (freeTrackNotice) freeTrackNotice.style.display = 'none';
+                    if (loginRequiredNotice) loginRequiredNotice.style.display = 'none';
+                    if (freeTrackInfoBox) freeTrackInfoBox.style.display = 'none';
+
+                    if (btnSubmitExam) btnSubmitExam.onclick = null;
+
+                    if (userVerifInv) {
+                        if (verifiedNotice) {
+                            verifiedNotice.style.display = 'block';
+                            document.getElementById('verifiedInvLabel').innerText = userVerifInv;
+                        }
+                        if (voucherBoxWrapper) voucherBoxWrapper.style.display = 'none';
+                        if (qrisBoxWrapper) qrisBoxWrapper.style.display = 'none';
+                        if (qrisVerifiedBoxWrapper) {
+                            qrisVerifiedBoxWrapper.style.display = 'block';
+                            document.getElementById('verifiedCardInvDisplay').innerText = userVerifInv;
+                        }
+                        if (btnSubmitExam) {
+                            btnSubmitExam.className = 'btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm';
+                            btnSubmitExam.style.backgroundColor = '#04AA6D';
+                            btnSubmitExam.style.color = '#ffffff';
+                            btnSubmitExam.innerHTML = '<i class="fa-solid fa-play me-2"></i> Masuk Ruang Ujian (Akses Terverifikasi) &raquo;';
+                        }
+                    } else {
+                        if (verifiedNotice) verifiedNotice.style.display = 'none';
+                        if (voucherBoxWrapper) voucherBoxWrapper.style.display = 'block';
+                        if (qrisBoxWrapper) qrisBoxWrapper.style.display = 'block';
+                        if (qrisVerifiedBoxWrapper) qrisVerifiedBoxWrapper.style.display = 'none';
+                        if (btnSubmitExam) {
+                            btnSubmitExam.className = 'btn btn-navy btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm';
+                            btnSubmitExam.style.backgroundColor = '#0d2e5c';
+                            btnSubmitExam.style.color = '#ffffff';
+                            btnSubmitExam.innerHTML = '<i class="fa-solid fa-play me-2 text-warning"></i> Masuk Ruang Ujian Kompetensi &raquo;';
+                        }
+                    }
+
+                    // Update WA link
+                    const name = document.getElementById('inputRecipientName').value || 'Peserta Mahasiswa';
+                    const waMsg = `Halo Admin Skillance Academy (0822-9170-0778),
 
 Saya ingin konfirmasi pembayaran Ujian Sertifikasi Resmi:
 - No. Invoice: ${inv}
@@ -946,24 +1124,25 @@ Saya ingin konfirmasi pembayaran Ujian Sertifikasi Resmi:
 - Nama: ${name}
 
 Mohon diverifikasi agar akses ujian terbuka. Terima kasih!`;
-                const btnWa = document.getElementById('btnWaConfirm');
-                if (btnWa) {
-                    btnWa.href = 'https://wa.me/6282291700778?text=' + encodeURIComponent(waMsg);
-                }
+                    const btnWa = document.getElementById('btnWaConfirm');
+                    if (btnWa) {
+                        btnWa.href = 'https://wa.me/6282291700778?text=' + encodeURIComponent(waMsg);
+                    }
 
-                // Auto register order in background
-                if (!userVerifInv) {
-                    fetch('api/order_status.php?action=register', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            invoice_no: inv,
-                            product_id: 'cert_' + trackKey,
-                            product_title: 'Sertifikat Resmi ' + trackTitle,
-                            nominal: price,
-                            buyer_name: name
-                        })
-                    }).catch(() => {});
+                    // Auto register order in background only for paid tracks
+                    if (!userVerifInv && price > 0) {
+                        fetch('api/order_status.php?action=register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                invoice_no: inv,
+                                product_id: 'cert_' + trackKey,
+                                product_title: 'Sertifikat Resmi ' + trackTitle,
+                                nominal: price,
+                                buyer_name: name
+                            })
+                        }).catch(() => {});
+                    }
                 }
             }
         </script>
@@ -1257,6 +1436,9 @@ Mohon diverifikasi agar akses ujian terbuka. Terima kasih!`;
                                 </a>
                                 <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=<?= urlencode($resultData['track_title'] . ' Competence') ?>&organizationName=<?= urlencode('Skillance Digital Indonesia') ?>&issueYear=<?= date('Y') ?>&issueMonth=<?= date('n') ?>&certUrl=<?= urlencode('https://academy.skillance.cloud/verify.php?cert=' . $resultData['certificate_no']) ?>&certId=<?= urlencode($resultData['certificate_no']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-lg fw-bold px-4 py-3 rounded-pill shadow-sm">
                                     <i class="fa-brands fa-linkedin me-2 text-info fs-5"></i> Tambah ke LinkedIn
+                                </a>
+                                <a href="my-learning.php" class="btn btn-outline-light btn-lg fw-bold px-4 py-3 rounded-pill">
+                                    <i class="fa-solid fa-graduation-cap me-1"></i> Dashboard Belajar Saya
                                 </a>
                                 <a href="exam.php" class="btn btn-outline-light btn-lg fw-bold px-4 py-3 rounded-pill">
                                     <i class="fa-solid fa-rotate-right me-1"></i> Ambil Ujian Materi Lain
