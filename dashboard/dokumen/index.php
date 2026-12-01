@@ -509,7 +509,7 @@ $activeMenu = "dokumen";
                 <div class="archive-folder-nav mb-3">
                     <button type="button" class="folder-pill-btn active" data-folder="all" onclick="switchArchiveFolder('all')">
                         <i class="fa-solid fa-layer-group text-primary"></i> Semua Folder
-                        <span class="folder-badge">13 Berkas</span>
+                        <span class="folder-badge">14 Berkas</span>
                     </button>
                     <button type="button" class="folder-pill-btn" data-folder="hibah" onclick="switchArchiveFolder('hibah')">
                         <i class="fa-solid fa-hand-holding-dollar text-danger"></i> 📁 Folder 01: Hibah Usaha & Pendanaan Pemuda
@@ -521,7 +521,7 @@ $activeMenu = "dokumen";
                     </button>
                     <button type="button" class="folder-pill-btn" data-folder="software" onclick="switchArchiveFolder('software')">
                         <i class="fa-solid fa-laptop-code text-success"></i> 📁 Folder 03: Software House & Solusi IT
-                        <span class="folder-badge">2 Berkas</span>
+                        <span class="folder-badge">3 Berkas</span>
                     </button>
                     <button type="button" class="folder-pill-btn" data-folder="retail" onclick="switchArchiveFolder('retail')">
                         <i class="fa-solid fa-store text-info"></i> 📁 Folder 04: Retail & Produk Kreatif
@@ -831,6 +831,32 @@ $activeMenu = "dokumen";
                             </div>
                             <a href="berkas-pembayaran-pajak.php" target="_blank" class="btn btn-navy text-white btn-sm w-100 fw-bold py-1.5 shadow-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Buka & Cetak Pajak &raquo;
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- DOKUMEN #5B: PROPOSAL HOSTING & MAINTENANCE GENBI (BANK INDONESIA) -->
+                    <!-- ========================================== -->
+                    <div class="col-md-6 col-lg-6 archive-item-wrapper" data-folder="software">
+                        <div class="archive-card it-card" style="border-left: 4px solid #10b981 !important;">
+                            <div>
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge bg-success bg-opacity-10 text-success fw-bold" style="font-size: 0.7rem;">
+                                        HOSTING &amp; SLA &bull; KOMUNITAS GenBI (BANK INDONESIA)
+                                    </span>
+                                    <i class="fa-solid fa-server text-success fs-5"></i>
+                                </div>
+                                <h6 class="fw-bold text-navy mb-1">Proposal Layanan Web Hosting &amp; Maintenance System (GenBI)</h6>
+                                <p class="text-muted small mb-2" style="font-size: 0.78rem;">
+                                    Penawaran resmi 3 pilihan paket (<strong>Basic, Standard, Pro</strong>) dengan skema pembayaran Bulanan, Semesteran, dan Tahunan lengkap dengan SLA, rincian Cloud SSD &amp; SSL, serta batasan Scope of Work untuk Pengurus GenBI.
+                                </p>
+                                <div class="small text-muted mb-3" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-hashtag text-secondary me-1"></i>048/PROP-MNT/SKL/XI/2026 &bull; Lengkap 5 Halaman A4
+                                </div>
+                            </div>
+                            <a href="proposal-maintenance-genbi.php" target="_blank" class="btn btn-success btn-sm w-100 fw-bold py-1.5 shadow-sm">
+                                <i class="fa-solid fa-file-contract me-1"></i>Buka &amp; Cetak Proposal GenBI &raquo;
                             </a>
                         </div>
                     </div>
