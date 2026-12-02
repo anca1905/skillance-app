@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/auth_helper.php';
 
 $clientId     = $_ENV['GOOGLE_CLIENT_ID'] ?? (function_exists('getenv') ? getenv('GOOGLE_CLIENT_ID') : '');
 $clientSecret = $_ENV['GOOGLE_CLIENT_SECRET'] ?? (function_exists('getenv') ? getenv('GOOGLE_CLIENT_SECRET') : '');
@@ -94,20 +95,21 @@ $stmt->execute();
 $res = $stmt->get_result();
 
 $userId = null;
-$role   = 'freelancer';
+$role   = 'pengguna';
 $userType = 'umum';
-$assignedRoles = 'freelancer,mahasiswa';
-$partnerSlug = 'msc-usn';
+$assignedRoles = 'pengguna,umum';
+$partnerSlug = 'umum';
 $positionTitle = '';
 $isNewUser = false;
 
 if ($res->num_rows > 0) {
     $existing = $res->fetch_assoc();
     $userId = $existing['id'];
-    $role   = $existing['role'];
+    $role   = skillanceNormalizePrimaryRole($existing['role'] ?? 'pengguna');
     $userType = $existing['user_type'] ?? 'umum';
-    $assignedRoles = $existing['assigned_roles'] ?? ($role === 'admin' ? 'admin,dekanat,ormawa,mahasiswa,freelancer' : 'freelancer,mahasiswa');
-    $partnerSlug = $existing['partner_slug'] ?? 'msc-usn';
+    $defaultAssigned = ($role === 'admin') ? 'admin,keuangan,pengguna' : ('pengguna,' . ($userType === 'mahasiswa' ? 'mahasiswa' : 'umum'));
+    $assignedRoles = !empty($existing['assigned_roles']) ? $existing['assigned_roles'] : $defaultAssigned;
+    $partnerSlug = $existing['partner_slug'] ?? 'umum';
     $positionTitle = $existing['position_title'] ?? '';
 
     // Update google_id dan photo jika belum ada
@@ -116,15 +118,15 @@ if ($res->num_rows > 0) {
     $updateStmt->execute();
     $updateStmt->close();
 } else {
-    // User baru -> Otomatis daftar dengan akses default
+    // User baru -> Otomatis daftar sebagai pengguna umum
     $isNewUser = true;
-    $assignedRoles = 'freelancer,mahasiswa';
-    $partnerSlug = 'msc-usn';
-    $insertStmt = $conn->prepare("INSERT INTO `users` (`name`, `email`, `google_id`, `photo`, `role`, `user_type`, `assigned_roles`, `partner_slug`) VALUES (?, ?, ?, ?, 'freelancer', 'umum', ?, ?)");
+    $assignedRoles = 'pengguna,umum';
+    $partnerSlug = 'umum';
+    $insertStmt = $conn->prepare("INSERT INTO `users` (`name`, `email`, `google_id`, `photo`, `role`, `user_type`, `assigned_roles`, `partner_slug`) VALUES (?, ?, ?, ?, 'pengguna', 'umum', ?, ?)");
     $insertStmt->bind_param("ssssss", $name, $email, $googleId, $photo, $assignedRoles, $partnerSlug);
     $insertStmt->execute();
     $userId = $insertStmt->insert_id;
-    $role = 'freelancer';
+    $role = 'pengguna';
     $insertStmt->close();
 }
 $stmt->close();
@@ -140,29 +142,16 @@ $_SESSION['assigned_roles'] = $assignedRoles;
 $_SESSION['partner_slug']   = $partnerSlug;
 $_SESSION['position_title'] = $positionTitle;
 
-// Redirect khusus jika sebelumnya diarahkan dari link tugas/job tertentu atau dari Academy
-if (!empty($_SESSION['auth_redirect'])) {
-    $redirectUrl = $_SESSION['auth_redirect'];
-    unset($_SESSION['auth_redirect']);
+$isAcademyRef = (!empty($_SESSION['auth_redirect']) && ($_SESSION['auth_redirect'] === 'academy' || strpos($_SESSION['auth_redirect'], 'academy') !== false));
+$academyTarget = $_SESSION['auth_academy_target'] ?? null;
+unset($_SESSION['auth_redirect'], $_SESSION['auth_academy_target']);
 
-    // SSO ke Skillance Academy
-    if ($redirectUrl === 'academy' || strpos($redirectUrl, 'academy.skillance.cloud') !== false) {
-        $token = bin2hex(random_bytes(32));
-        $expiresAt = date('Y-m-d H:i:s', time() + 300);
-        $ssoStmt = $conn->prepare("INSERT INTO `sso_tokens` (`token`, `user_id`, `expires_at`) VALUES (?, ?, ?)");
-        $ssoStmt->bind_param("sis", $token, $userId, $expiresAt);
-        $ssoStmt->execute();
-        $ssoStmt->close();
-        header("Location: https://academy.skillance.cloud/auth/sso.php?token=" . urlencode($token) . "&target=my-learning.php");
-        exit();
-    }
+$dest = skillanceResolvePostLoginRedirect($conn, [
+    'id' => $userId,
+    'role' => $role,
+    'assigned_roles' => $assignedRoles,
+    'partner_slug' => $partnerSlug
+], $academyTarget, $isAcademyRef);
 
-    if (strpos($redirectUrl, '://') === false || strpos($redirectUrl, 'skillance.cloud') !== false) {
-        header("Location: ../" . ltrim($redirectUrl, '/'));
-        exit();
-    }
-}
-
-// Redirect ke Layar Pemilihan Peran (SIAKAD Multi-Role Gateway)
-header("Location: select_role.php");
+header("Location: " . $dest);
 exit();

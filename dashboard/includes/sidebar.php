@@ -121,11 +121,6 @@ $currentUserRole = $_SESSION['user_role'] ?? 'admin';
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?= $dashRoot ?>freelance/index.php" class="nav-link <?= $activeMenu === 'freelance' ? 'active fw-bold text-navy' : 'text-success fw-bold' ?>">
-                    <i class="fa-solid fa-handshake <?= $activeMenu === 'freelance' ? 'text-gold' : 'text-success' ?>"></i> Bursa Freelance
-                </a>
-            </li>
-            <li class="nav-item">
                 <a href="<?= $dashRoot ?>project/index.php" class="nav-link <?= $activeMenu === 'project' ? 'active' : '' ?>">
                     <i class="fa-solid fa-briefcase"></i> Project Management
                 </a>
@@ -176,11 +171,6 @@ $currentUserRole = $_SESSION['user_role'] ?? 'admin';
                 </a>
             </li>
 
-            <li class="nav-item mt-3 px-3">
-                <a href="<?= $dashRoot ?>freelancer/index.php" class="btn btn-sm btn-outline-primary w-100 fw-bold" style="font-size: 0.78rem;">
-                    <i class="fa-solid fa-eye me-1"></i> Preview Mode Freelancer
-                </a>
-            </li>
             <li class="nav-item mt-2">
                 <a href="<?= $apiRoot ?>logout.php" class="nav-link text-danger" id="btnLogout" onclick="confirmLogout(event)">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout

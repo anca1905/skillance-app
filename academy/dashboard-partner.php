@@ -12,9 +12,20 @@ $allPartners = getPartnersList();
 $students = getPartnerCohortStudents($partnerSlug);
 $metrics = getPartnerMetrics($partnerSlug);
 
-// PIN Authorization Check
+// Authorization Check: Role-based (ditetapkan oleh Admin di Manajemen Pengguna) atau PIN Mitra
 $authSessionKey = 'partner_auth_' . $partnerSlug;
-$isAuthorized = !empty($_SESSION[$authSessionKey]) || (isset($_GET['auth']) && $_GET['auth'] === 'demo');
+$sessionRole = strtolower(trim($_SESSION['user_role'] ?? ''));
+$sessionAssigned = array_filter(array_map('trim', explode(',', strtolower($_SESSION['assigned_roles'] ?? ''))));
+$sessionPartnerSlug = trim($_SESSION['partner_slug'] ?? '');
+$isSessionAdmin = (!empty($_SESSION['user_id']) && ($sessionRole === 'admin' || in_array('admin', $sessionAssigned, true)));
+$isSessionPartnerRole = (!empty($_SESSION['user_id']) && (
+    in_array('dekanat', $sessionAssigned, true) ||
+    in_array('ormawa', $sessionAssigned, true) ||
+    in_array('fakultas', $sessionAssigned, true) ||
+    in_array('ukm', $sessionAssigned, true)
+) && ($sessionPartnerSlug === '' || $sessionPartnerSlug === $partnerSlug));
+
+$isAuthorized = $isSessionAdmin || $isSessionPartnerRole || !empty($_SESSION[$authSessionKey]);
 $authError = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && $_POST['action'] === 'login_pin') {
@@ -193,7 +204,8 @@ $seoBreadcrumbs = [
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Partner Switcher (Multi-Tenant Demo) -->
+                    <?php if ($isSessionAdmin): ?>
+                    <!-- Partner Switcher (Khusus Admin) -->
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill px-3 fw-semibold" type="button" data-bs-toggle="dropdown">
                             <i class="fa-solid fa-building-columns me-1 text-navy"></i> Ganti Mitra Kampus
@@ -201,17 +213,18 @@ $seoBreadcrumbs = [
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3" style="font-size: 0.85rem;">
                             <?php foreach ($allPartners as $pKey => $pVal): ?>
                                 <li>
-                                    <a class="dropdown-item py-2 <?= $pKey === $partnerSlug ? 'active fw-bold' : '' ?>" href="dashboard-partner.php?partner=<?= urlencode($pKey) ?>&auth=demo">
+                                    <a class="dropdown-item py-2 <?= $pKey === $partnerSlug ? 'active fw-bold' : '' ?>" href="dashboard-partner.php?partner=<?= urlencode($pKey) ?>">
                                         <?= htmlspecialchars($pVal['short_name']) ?>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
                         </ul>
                     </div>
+                    <?php endif; ?>
 
                     <?php if ($isAuthorized): ?>
-                        <a href="https://skillance.cloud/auth/select_role.php" class="btn btn-sm btn-navy text-white rounded-pill px-3 fw-bold shadow-sm" title="Kembali ke Pemilihan Peran SIAKAD">
-                            <i class="fa-solid fa-shuffle me-1 text-warning"></i> Ganti Peran (SIAKAD)
+                        <a href="my-learning.php" class="btn btn-sm btn-outline-navy rounded-pill px-3 fw-bold" title="Buka Portal Belajar Academy">
+                            <i class="fa-solid fa-graduation-cap me-1"></i> Academy
                         </a>
                         <a href="dashboard-partner.php?partner=<?= urlencode($partnerSlug) ?>&logout=1" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Kunci Dashboard">
                             <i class="fa-solid fa-lock me-1"></i> Kunci Panel
@@ -225,17 +238,31 @@ $seoBreadcrumbs = [
     <main class="container py-4">
 
         <?php if (!$isAuthorized): ?>
-            <!-- PIN AUTHORIZATION GATE -->
+            <!-- ROLE & PIN AUTHORIZATION GATE -->
             <div class="row justify-content-center py-5">
                 <div class="col-md-6 col-lg-5">
                     <div class="card border-0 shadow rounded-4 p-4 p-md-5 text-center bg-white border-top border-4 border-navy">
                         <div class="mx-auto mb-3 p-3 rounded-circle d-flex align-items-center justify-content-center bg-navy text-white shadow" style="width: 64px; height: 64px;">
                             <i class="fa-solid fa-user-shield fs-3 text-warning"></i>
                         </div>
-                        <h4 class="fw-bold text-navy font-heading">Portal Otorisasi Dekanat & Ormawa</h4>
+                        <h4 class="fw-bold text-navy font-heading">Portal Otorisasi Fakultas &amp; UKM</h4>
                         <p class="text-muted small mb-4">
-                            Halaman ini memuat data akademik mahasiswa peserta kemitraan <strong><?= htmlspecialchars($partner['short_name']) ?></strong>. Silakan masukkan PIN Otorisasi resmi.
+                            Halaman ini khusus untuk pimpinan Fakultas / Dekanat dan Pengurus UKM kemitraan <strong><?= htmlspecialchars($partner['short_name']) ?></strong> yang hak aksesnya telah diatur oleh Admin.
                         </p>
+
+                        <?php if (!empty($_SESSION['user_id'])): ?>
+                            <div class="alert alert-warning small py-2 rounded-3 text-start mb-3">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                Akun Anda (<strong><?= htmlspecialchars($_SESSION['user_email'] ?? '') ?></strong>) belum memiliki role <strong>Fakultas (Dekanat)</strong> atau <strong>Pengurus UKM</strong> untuk mitra ini. Hubungi Admin Skillance untuk aktivasi role, atau masukkan PIN Mitra resmi di bawah.
+                            </div>
+                        <?php else: ?>
+                            <div class="d-grid mb-3">
+                                <a href="login.php?redirect=<?= urlencode('dashboard-partner.php?partner=' . $partnerSlug) ?>" class="btn btn-warning text-navy btn-lg fw-bold rounded-pill shadow-sm" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                    <i class="fa-solid fa-right-to-bracket me-2"></i> Masuk dengan Akun Fakultas / UKM
+                                </a>
+                            </div>
+                            <div class="text-muted small mb-3">&mdash; atau gunakan PIN SK Kemitraan &mdash;</div>
+                        <?php endif; ?>
 
                         <?php if (!empty($authError)): ?>
                             <div class="alert alert-danger small py-2 rounded-3 text-start">
@@ -247,14 +274,14 @@ $seoBreadcrumbs = [
                             <input type="hidden" name="action" value="login_pin">
                             <div class="mb-3 text-start">
                                 <label class="form-label fw-bold text-navy small">PIN Akses Mitra Resmi</label>
-                                <input type="password" name="pin" class="form-control form-control-lg text-center font-monospace" placeholder="Masukkan 4-Digit PIN Akses" required autofocus>
+                                <input type="password" name="pin" class="form-control form-control-lg text-center font-monospace" placeholder="Masukkan PIN Akses" required>
                                 <div class="form-text text-muted" style="font-size: 0.78rem;">
                                     PIN Otorisasi tercantum pada Surat Keputusan (SK) Kemitraan resmi institusi.
                                 </div>
                             </div>
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn btn-navy btn-lg fw-bold rounded-pill shadow-sm">
-                                    <i class="fa-solid fa-unlock me-2 text-warning"></i> Masuk ke Dashboard Pemantauan
+                                    <i class="fa-solid fa-unlock me-2 text-warning"></i> Buka dengan PIN Mitra
                                 </button>
                             </div>
                         </form>

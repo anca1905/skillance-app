@@ -810,8 +810,8 @@ $seoBreadcrumbs = [
                         </div>
                     </div>
                     <div class="col-md-4 text-md-end">
-                        <a href="https://skillance.cloud/bursa-freelance.php" class="btn btn-navy text-white fw-bold px-4 py-3 rounded-pill shadow-sm" style="background: #0d2e5c;">
-                            <i class="fa-solid fa-briefcase text-warning me-1"></i> Cek Bursa Freelance &raquo;
+                        <a href="exam.php" class="btn btn-navy text-white fw-bold px-4 py-3 rounded-pill shadow-sm" style="background: #0d2e5c;">
+                            <i class="fa-solid fa-award text-warning me-1"></i> Ikuti Ujian Lainnya &raquo;
                         </a>
                     </div>
                 </div>

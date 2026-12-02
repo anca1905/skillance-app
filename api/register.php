@@ -6,6 +6,7 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: POST");
 
 require_once '../config/config.php';
+require_once '../config/auth_helper.php';
 
 $raw = file_get_contents("php://input");
 $data = json_decode($raw);
@@ -63,12 +64,12 @@ if (!empty($data->name) && !empty($data->email) && !empty($data->password)) {
     }
     $checkStmt->close();
 
-    // 5. Hash Password & Siapkan Atribut Pengguna
+    // 5. Hash Password & Siapkan Atribut Pengguna (Mahasiswa / Umum, tanpa Freelance)
     $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-    $role = 'pengguna'; // Role disederhanakan: admin, keuangan, pengguna
+    $role = 'pengguna';
     $photo = 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=0d2e5c&color=fca311&bold=true';
-    $assignedRoles = 'pengguna,mahasiswa,freelancer';
-    $partnerSlug = 'msc-usn';
+    $assignedRoles = 'pengguna,' . $userType;
+    $partnerSlug = ($userType === 'mahasiswa') ? 'msc-usn' : 'umum';
 
     // 6. Insert ke Tabel Users
     $insStmt = $conn->prepare("INSERT INTO users (name, email, password, role, photo, user_type, assigned_roles, partner_slug) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
@@ -88,23 +89,9 @@ if (!empty($data->name) && !empty($data->email) && !empty($data->password)) {
             $_SESSION['assigned_roles'] = $assignedRoles;
             $_SESSION['partner_slug'] = $partnerSlug;
 
-            $redirectTarget = "../dashboard/freelancer/index.php";
-
-            // Jika user datang dari referensi Academy, arahkan dengan SSO
-            if (!empty($_SESSION['auth_redirect']) && ($_SESSION['auth_redirect'] === 'academy' || strpos($_SESSION['auth_redirect'], 'academy') !== false)) {
-                unset($_SESSION['auth_redirect']);
-                $token = bin2hex(random_bytes(32));
-                $expiresAt = date('Y-m-d H:i:s', time() + 300);
-                $ssoStmt = $conn->prepare("INSERT INTO `sso_tokens` (`token`, `user_id`, `expires_at`) VALUES (?, ?, ?)");
-                if ($ssoStmt) {
-                    $ssoStmt->bind_param("sis", $token, $newUserId, $expiresAt);
-                    $ssoStmt->execute();
-                    $ssoStmt->close();
-                    $redirectTarget = "https://academy.skillance.cloud/auth/sso.php?token=" . urlencode($token) . "&target=my-learning.php";
-                } else {
-                    $redirectTarget = "https://academy.skillance.cloud/my-learning.php";
-                }
-            }
+            $academyTarget = $_SESSION['auth_academy_target'] ?? 'my-learning.php';
+            unset($_SESSION['auth_redirect'], $_SESSION['auth_academy_target']);
+            $redirectTarget = skillanceBuildAcademySsoUrl($conn, (int)$newUserId, $academyTarget);
 
             http_response_code(201);
             echo json_encode([

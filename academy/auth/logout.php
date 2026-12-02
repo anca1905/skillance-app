@@ -10,5 +10,14 @@ if (ini_get("session.use_cookies")) {
 }
 session_destroy();
 
-header("Location: ../index.php?logged_out=1");
+if (isset($_GET['local_only'])) {
+    header("Location: ../index.php?logged_out=1");
+    exit();
+}
+
+$host = strtolower($_SERVER['HTTP_HOST'] ?? '');
+$isLocal = ($host === 'localhost' || strpos($host, 'localhost:') === 0 || strpos($host, '127.0.0.1') === 0);
+$mainBase = $isLocal ? '/skillance' : 'https://skillance.cloud';
+
+header("Location: " . $mainBase . "/auth/logout.php?ref=academy_done");
 exit();

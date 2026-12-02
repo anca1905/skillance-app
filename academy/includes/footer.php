@@ -53,7 +53,6 @@
                     <li><a href="bootcamp.php" class="text-decoration-none text-navy fw-semibold"><i class="fa-solid fa-fire text-danger me-1"></i> Online Bootcamp (Dicoding Style)</a></li>
                     <li><a href="partner.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-building-columns text-primary me-1"></i> Kemitraan Kampus / BEM</a></li>
                     <li><a href="my-learning.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-chart-line text-success me-1"></i> Dasbor & Leaderboard</a></li>
-                    <li><a href="https://skillance.cloud/bursa-freelance.php" class="text-decoration-none text-navy fw-semibold"><i class="fa-solid fa-briefcase me-1"></i> Bursa Freelance &raquo;</a></li>
                 </ul>
             </div>
 

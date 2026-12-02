@@ -153,12 +153,12 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                     <span class="badge bg-warning text-navy fw-bold small">SIAKAD Gateway Engine</span>
                 </div>
                 <small class="text-muted">
-                    Atur hak akses pengguna ke berbagai peran: <strong>Mahasiswa Mitra</strong>, <strong>Dekanat & Dosen</strong>, <strong>Pengurus UKM MSC</strong>, <strong>Freelancer</strong>, hingga <strong>Superadmin</strong>.
+                    Atur hak akses pengguna: <strong>Admin</strong>, <strong>Keuangan</strong>, <strong>Mahasiswa &amp; Umum</strong>, serta penunjukan akses <strong>Dashboard Fakultas (Dekanat)</strong> &amp; <strong>Dashboard UKM (Ormawa)</strong>.
                 </small>
             </div>
             <div>
-                <a href="../../auth/select_role.php" target="_blank" class="btn btn-sm btn-outline-navy fw-bold rounded-pill px-3">
-                    <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Preview Layar SIAKAD
+                <a href="../../academy/dashboard-partner.php" target="_blank" class="btn btn-sm btn-outline-navy fw-bold rounded-pill px-3">
+                    <i class="fa-solid fa-building-columns me-1"></i> Buka Dashboard Fakultas &amp; UKM
                 </a>
             </div>
         </div>
@@ -205,9 +205,9 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                 <div class="card text-dark h-100 shadow-sm border-0" style="background: #fffbeb; border-left: 4px solid #f59e0b !important;">
                     <div class="card-body p-3 d-flex justify-content-between align-items-center">
                         <div>
-                            <small class="text-uppercase fw-bold text-warning-emphasis" style="font-size: 0.7rem;">Mahasiswa / Freelancer</small>
+                            <small class="text-uppercase fw-bold text-warning-emphasis" style="font-size: 0.7rem;">Mahasiswa / Umum</small>
                             <h3 class="fw-bold mb-0 mt-1 text-dark" id="totalMahasiswa">0</h3>
-                            <small class="text-muted" style="font-size: 0.7rem;">Siswa Belajar & Proyek</small>
+                            <small class="text-muted" style="font-size: 0.7rem;">Siswa Academy &amp; Sertifikasi</small>
                         </div>
                         <i class="fa-solid fa-graduation-cap fs-2 text-warning opacity-75 d-none d-sm-block"></i>
                     </div>
@@ -288,31 +288,37 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                                     <div class="form-check mb-1">
                                         <input class="form-check-input new-role-check" type="checkbox" value="mahasiswa" id="chkNewMhs" checked>
                                         <label class="form-check-label fw-semibold" for="chkNewMhs">
-                                            <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Mahasiswa Mitra (Silabus 32 JP)
+                                            <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Mahasiswa (Academy &amp; Mitra)
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input new-role-check" type="checkbox" value="umum" id="chkNewUmum">
+                                        <label class="form-check-label fw-semibold" for="chkNewUmum">
+                                            <i class="fa-solid fa-user text-secondary me-1"></i> Umum (Academy &amp; Sertifikasi)
                                         </label>
                                     </div>
                                     <div class="form-check mb-1">
                                         <input class="form-check-input new-role-check" type="checkbox" value="ormawa" id="chkNewOrmawa">
                                         <label class="form-check-label fw-semibold" for="chkNewOrmawa">
-                                            <i class="fa-solid fa-handshake-angle text-success me-1"></i> Pengurus UKM MSC
+                                            <i class="fa-solid fa-handshake-angle text-success me-1"></i> Pengurus UKM / Ormawa (Dashboard UKM)
                                         </label>
                                     </div>
                                     <div class="form-check mb-1">
                                         <input class="form-check-input new-role-check" type="checkbox" value="dekanat" id="chkNewDekan">
                                         <label class="form-check-label fw-semibold" for="chkNewDekan">
-                                            <i class="fa-solid fa-building-columns text-primary me-1"></i> Dekanat & Dosen Pembina
+                                            <i class="fa-solid fa-building-columns text-primary me-1"></i> Pimpinan Fakultas / Dekanat (Dashboard Fakultas)
                                         </label>
                                     </div>
                                     <div class="form-check mb-1">
-                                        <input class="form-check-input new-role-check" type="checkbox" value="freelancer" id="chkNewFreelance" checked>
-                                        <label class="form-check-label fw-semibold" for="chkNewFreelance">
-                                            <i class="fa-solid fa-laptop-code text-info me-1"></i> Freelance & Tech Work
+                                        <input class="form-check-input new-role-check" type="checkbox" value="keuangan" id="chkNewKeuangan">
+                                        <label class="form-check-label fw-semibold text-success" for="chkNewKeuangan">
+                                            <i class="fa-solid fa-wallet text-success me-1"></i> Keuangan / Bendahara
                                         </label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input new-role-check" type="checkbox" value="admin" id="chkNewAdmin">
                                         <label class="form-check-label fw-semibold text-danger" for="chkNewAdmin">
-                                            <i class="fa-solid fa-crown text-danger me-1"></i> Superadmin Eksekutif
+                                            <i class="fa-solid fa-crown text-danger me-1"></i> Administrator (Superadmin)
                                         </label>
                                     </div>
                                 </div>
@@ -375,42 +381,53 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                                 <input class="form-check-input edit-role-chk m-0" type="checkbox" value="mahasiswa" id="roleMhs">
                                 <div>
                                     <span class="fw-bold text-navy d-block small">
-                                        <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Mahasiswa Mitra Kampus
+                                        <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Mahasiswa (Academy &amp; Mitra)
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.75rem;">Akses silabus 32 JP, modul praktikum koding, ujian & sertifikat SKPI.</small>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses silabus Academy, ujian kompetensi, dan klaim sertifikat SKPI.</small>
                                 </div>
                             </label>
 
-                            <!-- Role Ormawa -->
+                            <!-- Role Umum -->
+                            <label class="role-check-card d-flex align-items-center gap-3" for="roleUmum">
+                                <input class="form-check-input edit-role-chk m-0" type="checkbox" value="umum" id="roleUmum">
+                                <div>
+                                    <span class="fw-bold text-navy d-block small">
+                                        <i class="fa-solid fa-user text-secondary me-1"></i> Umum (Academy &amp; Sertifikasi)
+                                    </span>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses pembelajaran publik Skillance Academy &amp; ujian sertifikasi umum.</small>
+                                </div>
+                            </label>
+
+                            <!-- Role Ormawa / UKM -->
                             <label class="role-check-card d-flex align-items-center gap-3" for="roleOrmawa">
                                 <input class="form-check-input edit-role-chk m-0" type="checkbox" value="ormawa" id="roleOrmawa">
                                 <div>
                                     <span class="fw-bold text-navy d-block small">
-                                        <i class="fa-solid fa-handshake-angle text-success me-1"></i> Pengurus UKM MSC / Ormawa
+                                        <i class="fa-solid fa-handshake-angle text-success me-1"></i> Pengurus UKM / Ormawa (Dashboard UKM)
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.75rem;">Dashboard kelola anggota bootcamp, verifikasi berkas, dan bagi hasil kas.</small>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses Dashboard UKM untuk kelola anggota bootcamp, verifikasi, &amp; bagi hasil kas.</small>
                                 </div>
                             </label>
 
-                            <!-- Role Dekanat -->
+                            <!-- Role Dekanat / Fakultas -->
                             <label class="role-check-card d-flex align-items-center gap-3" for="roleDekan">
                                 <input class="form-check-input edit-role-chk m-0" type="checkbox" value="dekanat" id="roleDekan">
                                 <div>
                                     <span class="fw-bold text-navy d-block small">
-                                        <i class="fa-solid fa-building-columns text-primary me-1"></i> Dekanat & Dosen Pembina
+                                        <i class="fa-solid fa-building-columns text-primary me-1"></i> Pimpinan Fakultas / Dekanat (Dashboard Fakultas)
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.75rem;">Panel pimpinan monitoring keaktifan mahasiswa & unduh Berita Acara SKPI.</small>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses Dashboard Fakultas untuk monitoring keaktifan mahasiswa &amp; unduh Berita Acara SKPI.</small>
                                 </div>
                             </label>
 
-                            <!-- Role Freelance -->
-                            <label class="role-check-card d-flex align-items-center gap-3" for="roleFreelance">
-                                <input class="form-check-input edit-role-chk m-0" type="checkbox" value="freelancer" id="roleFreelance">
+                            <!-- Role Keuangan -->
+                            <label class="role-check-card d-flex align-items-center gap-3" for="roleKeuangan">
+                                <input class="form-check-input edit-role-chk m-0" type="checkbox" value="keuangan" id="roleKeuangan">
                                 <div>
-                                    <span class="fw-bold text-navy d-block small">
-                                        <i class="fa-solid fa-laptop-code text-info me-1"></i> Freelance & IT Work
+                                    <span class="fw-bold text-success d-block small">
+                                        <i class="fa-solid fa-wallet text-success me-1"></i> Keuangan / Bendahara
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.75rem;">Akses bursa proyek freelance, submit pekerjaan, dan penarikan fee.</small>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses portal pembukuan kas, invoice, dan SPT pajak perusahaan.</small>
                                 </div>
                             </label>
 
@@ -421,7 +438,7 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                                     <span class="fw-bold text-danger d-block small">
                                         <i class="fa-solid fa-crown text-danger me-1"></i> Administrator Skillance (Superadmin)
                                     </span>
-                                    <small class="text-muted" style="font-size: 0.75rem;">Akses penuh ke seluruh kantor pusat, semua portal, dan pengatur hak akses.</small>
+                                    <small class="text-muted" style="font-size: 0.75rem;">Akses penuh ke seluruh dashboard kantor pusat dan pengatur hak akses pengguna.</small>
                                 </div>
                             </label>
                         </div>
@@ -459,7 +476,7 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                             document.getElementById('totalAdmin').textContent = res.summary.admin || 0;
                             document.getElementById('totalDekanat').textContent = res.summary.dekanat || 0;
                             document.getElementById('totalOrmawa').textContent = res.summary.ormawa || 0;
-                            document.getElementById('totalMahasiswa').textContent = (res.summary.mahasiswa || 0) + ' / ' + (res.summary.freelancer || 0);
+                            document.getElementById('totalMahasiswa').textContent = (res.summary.mahasiswa || 0) + ' / ' + (res.summary.umum || 0);
 
                             allUsersData = res.users || [];
                             renderUsers(allUsersData);
@@ -479,24 +496,27 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
 
                 users.forEach(item => {
                     // Multi-role tags
-                    const rawRoles = (item.assigned_roles || item.role || 'freelancer').toLowerCase();
+                    const rawRoles = (item.assigned_roles || item.role || 'pengguna').toLowerCase();
                     const rolesArr = rawRoles.split(',').map(s => s.trim());
                     
                     let roleTagsHtml = '';
                     if (item.role === 'admin' || rolesArr.includes('admin')) {
                         roleTagsHtml += '<span class="badge-role-tag bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fa-solid fa-crown"></i> Superadmin</span>';
                     }
+                    if (item.role === 'keuangan' || item.role === 'bendahara' || rolesArr.includes('keuangan')) {
+                        roleTagsHtml += '<span class="badge-role-tag bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fa-solid fa-wallet"></i> Keuangan</span>';
+                    }
                     if (rolesArr.includes('dekanat')) {
-                        roleTagsHtml += '<span class="badge-role-tag bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25"><i class="fa-solid fa-building-columns"></i> Dekanat</span>';
+                        roleTagsHtml += '<span class="badge-role-tag bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25"><i class="fa-solid fa-building-columns"></i> Fakultas / Dekanat</span>';
                     }
                     if (rolesArr.includes('ormawa')) {
-                        roleTagsHtml += '<span class="badge-role-tag bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fa-solid fa-handshake-angle"></i> Ormawa MSC</span>';
+                        roleTagsHtml += '<span class="badge-role-tag bg-success bg-opacity-10 text-success border border-success border-opacity-25"><i class="fa-solid fa-handshake-angle"></i> UKM / Ormawa</span>';
                     }
-                    if (rolesArr.includes('mahasiswa')) {
+                    if (rolesArr.includes('mahasiswa') || item.user_type === 'mahasiswa') {
                         roleTagsHtml += '<span class="badge-role-tag bg-warning bg-opacity-15 text-warning-emphasis border border-warning border-opacity-25"><i class="fa-solid fa-graduation-cap"></i> Mahasiswa</span>';
                     }
-                    if (rolesArr.includes('freelancer')) {
-                        roleTagsHtml += '<span class="badge-role-tag bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25"><i class="fa-solid fa-laptop-code"></i> Freelancer</span>';
+                    if (rolesArr.includes('umum') || item.user_type === 'umum') {
+                        roleTagsHtml += '<span class="badge-role-tag bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25"><i class="fa-solid fa-user"></i> Umum</span>';
                     }
 
                     const partnerBadge = item.partner_slug === 'msc-usn' 
@@ -572,11 +592,12 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                 document.getElementById('editPartnerSlug').value = user.partner_slug || 'msc-usn';
 
                 // Parse current roles
-                const rawRoles = (user.assigned_roles || user.role || 'freelancer').toLowerCase();
+                const rawRoles = (user.assigned_roles || user.role || 'pengguna').toLowerCase();
                 const rolesArr = rawRoles.split(',').map(s => s.trim());
 
                 document.querySelectorAll('.edit-role-chk').forEach(chk => {
-                    chk.checked = rolesArr.includes(chk.value) || (chk.value === 'admin' && user.role === 'admin');
+                    const isKeuangan = (chk.value === 'keuangan' && (user.role === 'keuangan' || user.role === 'bendahara'));
+                    chk.checked = rolesArr.includes(chk.value) || (chk.value === 'admin' && user.role === 'admin') || isKeuangan;
                 });
 
                 editModal.show();
@@ -608,7 +629,7 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                     assigned_roles: selectedRoles.join(','),
                     partner_slug: partnerSlug,
                     position_title: positionTitle,
-                    role: selectedRoles.includes('admin') ? 'admin' : (selectedRoles.includes('freelancer') ? 'freelancer' : 'staff')
+                    role: selectedRoles.includes('admin') ? 'admin' : (selectedRoles.includes('keuangan') ? 'keuangan' : 'pengguna')
                 };
 
                 fetch('../../api/hrd_api.php', {
@@ -664,7 +685,7 @@ if (($_SESSION['user_role'] ?? '') !== 'admin') {
                     position_title: document.getElementById('userPosition').value.trim(),
                     partner_slug: document.getElementById('userPartner').value,
                     assigned_roles: selectedRoles.join(','),
-                    role: selectedRoles.includes('admin') ? 'admin' : (selectedRoles.includes('freelancer') ? 'freelancer' : 'staff')
+                    role: selectedRoles.includes('admin') ? 'admin' : (selectedRoles.includes('keuangan') ? 'keuangan' : 'pengguna')
                 };
 
                 fetch('../../api/hrd_api.php', {

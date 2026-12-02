@@ -1,36 +1,39 @@
 <?php
 session_start();
+require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/auth_helper.php';
 
 $ref = $_GET['ref'] ?? '';
-if ($ref === 'academy' || strpos($_GET['redirect'] ?? '', 'academy') !== false) {
-    $_SESSION['auth_redirect'] = 'academy';
-}
+$rawRedirect = trim($_GET['redirect'] ?? '');
+$notice = trim($_GET['notice'] ?? '');
+$initialTab = ($_GET['tab'] ?? '') === 'register' ? 'register' : 'login';
 
-// Jika sudah ada sesi login, langsung arahkan ke dashboard sesuai role
-if (isset($_SESSION['user_id'])) {
-    $currentRole = strtolower(trim($_SESSION['user_role'] ?? 'pengguna'));
-    if ($currentRole === 'admin') {
-        header("Location: ../dashboard/index.php");
-        exit();
-    } elseif ($currentRole === 'keuangan' || $currentRole === 'bendahara') {
-        header("Location: ../dashboard/finance/index.php");
-        exit();
-    } else {
-        if ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'academy') {
-            unset($_SESSION['auth_redirect']);
-            header("Location: https://academy.skillance.cloud/my-learning.php");
-            exit();
-        }
-        header("Location: ../dashboard/freelancer/index.php");
-        exit();
+if ($ref === 'academy' || strpos($rawRedirect, 'academy') !== false || !empty($rawRedirect)) {
+    $_SESSION['auth_redirect'] = 'academy';
+    if (!empty($rawRedirect)) {
+        $_SESSION['auth_academy_target'] = skillanceSanitizeAcademyTarget($rawRedirect);
     }
 }
 
-require_once __DIR__ . '/../config/config.php';
+$isAcademyRef = ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'academy');
+$academyTarget = $_SESSION['auth_academy_target'] ?? null;
+
+// Jika sudah ada sesi login, langsung arahkan ke portal/dashboard sesuai role
+if (isset($_SESSION['user_id'])) {
+    $sessionUser = [
+        'id' => $_SESSION['user_id'],
+        'role' => $_SESSION['user_role'] ?? 'pengguna',
+        'assigned_roles' => $_SESSION['assigned_roles'] ?? '',
+        'partner_slug' => $_SESSION['partner_slug'] ?? 'msc-usn'
+    ];
+    unset($_SESSION['auth_redirect'], $_SESSION['auth_academy_target']);
+    $dest = skillanceResolvePostLoginRedirect($conn, $sessionUser, $academyTarget, $isAcademyRef);
+    header("Location: " . $dest);
+    exit();
+}
 
 $loginError = $_SESSION['login_error'] ?? null;
 unset($_SESSION['login_error']);
-$isAcademyRef = ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'academy');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -227,30 +230,41 @@ $isAcademyRef = ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'a
                 <i class="fa-solid fa-code text-primary fs-3"></i>
             </div>
             <h4 class="brand-text">SKILLANCE DIGITAL</h4>
-            <p class="text-muted small mb-0" style="font-size: 0.82rem;">Portal Masuk Akun Tunggal & Layanan Terintegrasi</p>
+            <p class="text-muted small mb-0" style="font-size: 0.82rem;">Portal Masuk & Daftar Akun Terpadu Skillance & Academy</p>
             
             <div class="role-chips">
                 <span class="role-chip"><i class="fa-solid fa-user-shield me-1 text-primary"></i> Admin</span>
                 <span class="role-chip"><i class="fa-solid fa-wallet me-1 text-success"></i> Keuangan</span>
-                <span class="role-chip active-chip"><i class="fa-solid fa-users me-1 text-warning"></i> Pengguna & Mahasiswa</span>
+                <span class="role-chip active-chip"><i class="fa-solid fa-graduation-cap me-1 text-warning"></i> Mahasiswa & Umum</span>
             </div>
         </div>
 
         <!-- TABS NAV -->
         <div class="auth-tabs">
-            <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchTab('login')">
+            <button type="button" class="auth-tab-btn <?= $initialTab === 'login' ? 'active' : '' ?>" id="tabBtnLogin" onclick="switchTab('login')">
                 <i class="fa-solid fa-right-to-bracket me-1"></i> Masuk
             </button>
-            <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchTab('register')">
+            <button type="button" class="auth-tab-btn <?= $initialTab === 'register' ? 'active' : '' ?>" id="tabBtnRegister" onclick="switchTab('register')">
                 <i class="fa-solid fa-user-plus me-1"></i> Daftar Baru
             </button>
         </div>
 
         <div class="card-body px-4 pt-1 pb-4">
-            <?php if ($isAcademyRef): ?>
+            <?php if ($notice === 'login_required'): ?>
+                <div class="alert alert-warning py-2 px-3 small border-0 mb-3 rounded-3" style="background-color: #fff9ed; color: #b45309; border-left: 4px solid #fca311 !important;">
+                    <i class="fa-solid fa-user-lock me-1"></i>
+                    <strong>Wajib Login:</strong> Silakan masuk atau daftar akun Skillance untuk mengikuti ujian evaluasi dan mengklaim sertifikat kelulusan resmi.
+                </div>
+            <?php elseif ($isAcademyRef): ?>
                 <div class="alert alert-warning py-2 px-3 small border-0 mb-3 rounded-3" style="background-color: #fff9ed; color: #b45309; border-left: 4px solid #fca311 !important;">
                     <i class="fa-solid fa-graduation-cap me-1"></i>
-                    <strong>Akses Skillance Academy:</strong> Masuk atau daftar akun untuk mengakses kelas modul, tugas praktikum, dan klaim sertifikat SKPI Anda.
+                    <strong>Akses Skillance &amp; Academy Terpadu:</strong> Satu akun untuk mengakses kelas modul, tugas praktikum, dan klaim sertifikat SKPI Anda.
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($loginError)): ?>
+                <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> <?= htmlspecialchars($loginError) ?>
                 </div>
             <?php endif; ?>
 
@@ -308,13 +322,13 @@ $isAcademyRef = ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'a
                         <div class="form-check flex-fill p-2 border rounded-3 bg-light">
                             <input class="form-check-input ms-1" type="radio" name="regUserType" id="typeMhs" value="mahasiswa" checked>
                             <label class="form-check-label small fw-bold text-navy ms-1" for="typeMhs">
-                                <i class="fa-solid fa-graduation-cap me-1 text-primary"></i> Mahasiswa Mitra
+                                <i class="fa-solid fa-graduation-cap me-1 text-primary"></i> Mahasiswa
                             </label>
                         </div>
                         <div class="form-check flex-fill p-2 border rounded-3 bg-light">
                             <input class="form-check-input ms-1" type="radio" name="regUserType" id="typeUmum" value="umum">
                             <label class="form-check-label small fw-bold text-navy ms-1" for="typeUmum">
-                                <i class="fa-solid fa-laptop-code me-1 text-success"></i> Umum & Freelance
+                                <i class="fa-solid fa-user me-1 text-success"></i> Umum
                             </label>
                         </div>
                     </div>
@@ -362,6 +376,11 @@ $isAcademyRef = ($ref === 'academy' || ($_SESSION['auth_redirect'] ?? '') === 'a
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+const initialAuthTab = <?= json_encode($initialTab) ?>;
+if (initialAuthTab === 'register') {
+    switchTab('register');
+}
+
 function switchTab(tab) {
     const formLogin = document.getElementById('formLogin');
     const formRegister = document.getElementById('formRegister');
@@ -430,7 +449,7 @@ document.getElementById('formLogin').addEventListener('submit', function(e) {
                 timer: 1200,
                 showConfirmButton: false
             }).then(() => {
-                window.location.href = res.redirect || '../dashboard/freelancer/index.php';
+                window.location.href = res.redirect || <?= json_encode(skillanceAcademyBaseUrl() . '/my-learning.php') ?>;
             });
         } else {
             document.getElementById('alertContainer').innerHTML = `
@@ -503,7 +522,7 @@ document.getElementById('formRegister').addEventListener('submit', function(e) {
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
-                window.location.href = res.redirect || '../dashboard/freelancer/index.php';
+                window.location.href = res.redirect || <?= json_encode(skillanceAcademyBaseUrl() . '/my-learning.php') ?>;
             });
         } else {
             document.getElementById('alertContainer').innerHTML = `

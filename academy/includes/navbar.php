@@ -237,10 +237,6 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
             <a href="https://skillance.cloud" class="text-decoration-none text-white-50">
                 <i class="fa-solid fa-arrow-left me-1"></i> skillance.cloud
             </a>
-            <span class="text-white-50 opacity-25 d-none d-md-inline">|</span>
-            <a href="https://skillance.cloud/bursa-freelance.php" class="text-decoration-none text-warning d-none d-md-inline fw-semibold">
-                <i class="fa-solid fa-briefcase me-1"></i> Bursa Freelance
-            </a>
         </div>
         <div class="d-flex align-items-center gap-3">
             <span class="small d-none d-lg-inline" style="color: #94a3b8;">Skillance Academy Indonesia</span>
@@ -339,12 +335,6 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
                                 <span>Dashboard Fakultas & UKM</span>
                             </a>
                         </li>
-                        <li>
-                            <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="https://skillance.cloud/auth/select_role.php">
-                                <i class="fa-solid fa-shuffle text-warning" style="width: 20px;"></i>
-                                <span>Ganti Peran Akses (SIAKAD)</span>
-                            </a>
-                        </li>
                         <li><hr class="dropdown-divider my-1"></li>
                         <li>
                             <a class="dropdown-item py-2 d-flex align-items-center gap-2 <?= $activeNav === 'glossary' ? 'active fw-bold text-navy' : '' ?>" href="glossary.php">
@@ -387,13 +377,10 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
                         <span>Dasbor Siswa</span>
                     </a>
                 <?php else: ?>
-                    <a href="login.php" class="btn btn-sm btn-outline-navy rounded-pill px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1" style="border-color: #cbd5e1; color: #0d2e5c; font-size: 0.82rem; height: 34px;">
-                        <i class="fa-solid fa-user small"></i> Masuk
+                    <a href="login.php" class="btn btn-sm btn-navy rounded-pill px-3 py-1 fw-bold text-white shadow-sm d-inline-flex align-items-center gap-1" style="background: #0d2e5c; font-size: 0.82rem; height: 34px;">
+                        <i class="fa-solid fa-right-to-bracket text-warning"></i> <span>Masuk / Daftar</span>
                     </a>
                 <?php endif; ?>
-                <a href="https://skillance.cloud/dashboard/freelancer/" class="btn btn-sm btn-navy rounded-pill px-3 py-1 fw-bold text-white shadow-sm d-inline-flex align-items-center gap-1" style="background: #0d2e5c; font-size: 0.82rem; height: 34px;">
-                    <i class="fa-solid fa-briefcase text-warning me-1"></i> <span>Bursa Freelance</span>
-                </a>
             </div>
         </div>
     </div>

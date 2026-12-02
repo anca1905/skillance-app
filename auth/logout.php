@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/../config/auth_helper.php';
 
 $ref = $_GET['ref'] ?? '';
 
@@ -18,11 +19,16 @@ if (ini_get("session.use_cookies")) {
 // Hancurkan sesi
 session_destroy();
 
-if ($ref === 'academy') {
-    header("Location: https://academy.skillance.cloud/auth/logout.php");
+if ($ref === 'academy_done') {
+    header("Location: " . skillanceAcademyBaseUrl() . "/index.php?logged_out=1");
     exit();
 }
 
-// Redirect ke halaman login auth
+if ($ref === 'academy') {
+    header("Location: " . skillanceAcademyBaseUrl() . "/auth/logout.php?local_only=1");
+    exit();
+}
+
+// Redirect ke halaman login auth tunggal
 header("Location: index.php?logged_out=1");
 exit();

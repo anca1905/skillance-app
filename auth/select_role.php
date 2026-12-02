@@ -2,6 +2,7 @@
 session_start();
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/auth_helper.php';
 
 // Check if user is logged in
 if (empty($_SESSION['user_id']) && empty($_SESSION['user_email'])) {
@@ -9,16 +10,22 @@ if (empty($_SESSION['user_id']) && empty($_SESSION['user_email'])) {
     exit();
 }
 
-// Auto redirect sesuai 3 peran utama: admin, keuangan, pengguna
-$normRole = strtolower(trim($_SESSION['user_role'] ?? 'pengguna'));
+// Auto redirect sesuai peran: admin, keuangan, atau pengguna (fakultas/ukm -> dashboard partner; mahasiswa/umum -> academy)
+$normRole = skillanceNormalizePrimaryRole($_SESSION['user_role'] ?? 'pengguna');
 if ($normRole === 'admin') {
     header("Location: ../dashboard/index.php");
     exit();
-} elseif ($normRole === 'keuangan' || $normRole === 'bendahara') {
+} elseif ($normRole === 'keuangan') {
     header("Location: ../dashboard/finance/index.php");
     exit();
 } else {
-    header("Location: ../dashboard/freelancer/index.php");
+    $dest = skillanceResolvePostLoginRedirect($conn, [
+        'id' => $_SESSION['user_id'] ?? 0,
+        'role' => $normRole,
+        'assigned_roles' => $_SESSION['assigned_roles'] ?? '',
+        'partner_slug' => $_SESSION['partner_slug'] ?? 'msc-usn'
+    ], null, false);
+    header("Location: " . $dest);
     exit();
 }
 

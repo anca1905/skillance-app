@@ -15,30 +15,29 @@ if ($method === 'GET') {
     if ($role) {
         $query .= " WHERE role='$role'";
     }
-    $query .= " ORDER BY FIELD(role, 'admin', 'bendahara', 'staff', 'freelancer'), created_at DESC";
+    $query .= " ORDER BY FIELD(role, 'admin', 'keuangan', 'bendahara', 'pengguna', 'staff', 'freelancer'), created_at DESC";
 
     $result = $conn->query($query);
     $users = [];
 
     $countAdmin = 0;
-    $countStaff = 0;
-    $countBendahara = 0;
-    $countFreelancer = 0;
+    $countKeuangan = 0;
     $countTotal = 0;
     $countDekanat = 0;
     $countOrmawa = 0;
     $countMahasiswa = 0;
+    $countUmum = 0;
 
     if ($result) {
         while ($row = $result->fetch_assoc()) {
             $assigned = strtolower($row['assigned_roles'] ?? '');
-            if ($row['role'] === 'admin' || strpos($assigned, 'admin') !== false) $countAdmin++;
-            if ($row['role'] === 'bendahara') $countBendahara++;
-            if ($row['role'] === 'staff') $countStaff++;
-            if (strpos($assigned, 'freelancer') !== false || $row['role'] === 'freelancer') $countFreelancer++;
+            $rLow = strtolower($row['role'] ?? 'pengguna');
+            if ($rLow === 'admin' || strpos($assigned, 'admin') !== false) $countAdmin++;
+            if ($rLow === 'keuangan' || $rLow === 'bendahara' || strpos($assigned, 'keuangan') !== false) $countKeuangan++;
             if (strpos($assigned, 'dekanat') !== false) $countDekanat++;
             if (strpos($assigned, 'ormawa') !== false) $countOrmawa++;
-            if (strpos($assigned, 'mahasiswa') !== false) $countMahasiswa++;
+            if (strpos($assigned, 'mahasiswa') !== false || ($row['user_type'] ?? '') === 'mahasiswa') $countMahasiswa++;
+            if (strpos($assigned, 'umum') !== false || ($row['user_type'] ?? '') === 'umum') $countUmum++;
             
             $countTotal++;
             $users[] = $row;
@@ -50,12 +49,11 @@ if ($method === 'GET') {
         "users" => $users,
         "summary" => [
             "admin" => $countAdmin,
-            "bendahara" => $countBendahara,
-            "staff" => $countStaff,
-            "freelancer" => $countFreelancer,
+            "keuangan" => $countKeuangan,
             "dekanat" => $countDekanat,
             "ormawa" => $countOrmawa,
             "mahasiswa" => $countMahasiswa,
+            "umum" => $countUmum,
             "total" => $countTotal
         ]
     ]);
@@ -69,7 +67,7 @@ if ($method === 'POST') {
     // ACTION: UPDATE ROLES & ACCESS PERMISSIONS
     if (isset($data['action']) && $data['action'] === 'update_roles') {
         $id = intval($data['id'] ?? 0);
-        $assignedRoles = trim($data['assigned_roles'] ?? 'freelancer,mahasiswa');
+        $assignedRoles = trim($data['assigned_roles'] ?? 'pengguna,mahasiswa');
         $partnerSlug = trim($data['partner_slug'] ?? 'msc-usn');
         $positionTitle = trim($data['position_title'] ?? '');
         $role = trim($data['role'] ?? '');
@@ -79,18 +77,18 @@ if ($method === 'POST') {
             exit();
         }
 
-        // Auto-sync primary role if admin is selected
-        if (strpos($assignedRoles, 'admin') !== false) {
+        $rolesArr = array_filter(array_map('trim', explode(',', strtolower($assignedRoles))));
+        if (in_array('admin', $rolesArr, true)) {
             $role = 'admin';
-        }
-
-        if (!empty($role)) {
-            $stmt = $conn->prepare("UPDATE users SET assigned_roles = ?, partner_slug = ?, position_title = ?, role = ? WHERE id = ?");
-            $stmt->bind_param("ssssi", $assignedRoles, $partnerSlug, $positionTitle, $role, $id);
+        } elseif (in_array('keuangan', $rolesArr, true) || in_array('bendahara', $rolesArr, true)) {
+            $role = 'keuangan';
         } else {
-            $stmt = $conn->prepare("UPDATE users SET assigned_roles = ?, partner_slug = ?, position_title = ? WHERE id = ?");
-            $stmt->bind_param("sssi", $assignedRoles, $partnerSlug, $positionTitle, $id);
+            $role = 'pengguna';
         }
+        $userType = in_array('mahasiswa', $rolesArr, true) ? 'mahasiswa' : 'umum';
+
+        $stmt = $conn->prepare("UPDATE users SET assigned_roles = ?, partner_slug = ?, position_title = ?, role = ?, user_type = ? WHERE id = ?");
+        $stmt->bind_param("sssssi", $assignedRoles, $partnerSlug, $positionTitle, $role, $userType, $id);
 
         if ($stmt->execute()) {
             echo json_encode(["status" => "success", "message" => "Hak akses multi-peran pengguna berhasil diperbarui!"]);
@@ -105,11 +103,21 @@ if ($method === 'POST') {
     $name = trim($data['name'] ?? '');
     $email = trim($data['email'] ?? '');
     $password = $data['password'] ?? '';
-    $role = in_array($data['role'] ?? '', ['admin', 'staff', 'bendahara', 'freelancer']) ? $data['role'] : 'staff';
-    $assignedRoles = trim($data['assigned_roles'] ?? ($role === 'admin' ? 'admin,dekanat,ormawa,mahasiswa,freelancer' : 'freelancer,mahasiswa'));
+    $assignedRoles = trim($data['assigned_roles'] ?? 'pengguna,mahasiswa');
+    $rolesArr = array_filter(array_map('trim', explode(',', strtolower($assignedRoles))));
+    $rawRole = strtolower(trim($data['role'] ?? ''));
+
+    if (in_array('admin', $rolesArr, true) || $rawRole === 'admin') {
+        $role = 'admin';
+    } elseif (in_array('keuangan', $rolesArr, true) || $rawRole === 'keuangan' || $rawRole === 'bendahara') {
+        $role = 'keuangan';
+    } else {
+        $role = 'pengguna';
+    }
+
     $partnerSlug = trim($data['partner_slug'] ?? 'msc-usn');
     $positionTitle = trim($data['position_title'] ?? '');
-    $userType = 'umum';
+    $userType = in_array('mahasiswa', $rolesArr, true) ? 'mahasiswa' : 'umum';
 
     if (empty($name) || empty($email) || empty($password)) {
         echo json_encode(["status" => "error", "message" => "Mohon lengkapi nama, email, dan password."]);

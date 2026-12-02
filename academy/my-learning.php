@@ -549,9 +549,20 @@ $seoBreadcrumbs = [
                         <button type="button" class="btn btn-outline-light dash-action-btn px-3 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#atsResumeModal">
                             <i class="fa-solid fa-file-lines me-1 text-gold"></i> Buat CV ATS
                         </button>
-                        <a href="https://skillance.cloud/dashboard/freelancer/" class="btn btn-warning dash-action-btn px-3 py-2 rounded-pill text-navy shadow-sm" style="background-color: #fca311 !important; color: #071a35 !important;">
-                            <i class="fa-solid fa-briefcase me-1"></i> Bursa Freelance <i class="fa-solid fa-chevron-right small ms-1"></i>
-                        </a>
+                        <?php
+                        $myRolesArr = array_filter(array_map('trim', explode(',', strtolower($_SESSION['assigned_roles'] ?? ''))));
+                        $hasPartnerAccess = (($_SESSION['user_role'] ?? '') === 'admin' || in_array('admin', $myRolesArr, true) || in_array('dekanat', $myRolesArr, true) || in_array('ormawa', $myRolesArr, true));
+                        $myPartnerSlug = $_SESSION['partner_slug'] ?? 'msc-usn';
+                        if ($hasPartnerAccess):
+                        ?>
+                            <a href="dashboard-partner.php?partner=<?= urlencode($myPartnerSlug) ?>" class="btn btn-warning dash-action-btn px-3 py-2 rounded-pill text-navy shadow-sm" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                <i class="fa-solid fa-building-columns me-1"></i> Dashboard Fakultas / UKM <i class="fa-solid fa-chevron-right small ms-1"></i>
+                            </a>
+                        <?php else: ?>
+                            <a href="exam.php" class="btn btn-warning dash-action-btn px-3 py-2 rounded-pill text-navy shadow-sm" style="background-color: #fca311 !important; color: #071a35 !important;">
+                                <i class="fa-solid fa-award me-1"></i> Ujian Sertifikat <i class="fa-solid fa-chevron-right small ms-1"></i>
+                            </a>
+                        <?php endif; ?>
                         <?php if ($isLoggedIn): ?>
                             <a href="auth/logout.php" class="btn btn-outline-light btn-sm dash-action-btn rounded-pill px-3 py-2" title="Keluar">
                                 <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Keluar
@@ -729,11 +740,6 @@ $seoBreadcrumbs = [
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="leaderboard-tab" data-bs-toggle="tab" data-bs-target="#leaderboard-pane" type="button" role="tab">
                     <i class="fa-solid fa-trophy me-1 text-warning"></i> Leaderboard & XP (Peringkat Siswa)
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="freelance-tab" data-bs-toggle="tab" data-bs-target="#freelance-pane" type="button" role="tab">
-                    <i class="fa-solid fa-briefcase me-1 text-success"></i> Integrasi Bursa Freelance
                 </button>
             </li>
         </ul>
@@ -1245,72 +1251,6 @@ $seoBreadcrumbs = [
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 4: INTEGRASI BURSA FREELANCE -->
-            <div class="tab-pane fade" id="freelance-pane" role="tabpanel">
-                <div class="p-4 p-md-5 rounded-4 text-white shadow-lg position-relative overflow-hidden mb-4" style="background: linear-gradient(135deg, #071a35 0%, #0d2e5c 65%, #04AA6D 100%);">
-                    <div class="row align-items-center">
-                        <div class="col-lg-8">
-                            <span class="badge bg-gold text-navy fw-bold px-3 py-2 rounded-pill mb-2 text-uppercase" style="background-color: #fca311 !important; color: #071a35 !important;">
-                                <i class="fa-solid fa-briefcase me-1"></i> Skillance Freelance Ecosystem
-                            </span>
-                            <h2 class="display-6 fw-bold font-heading mb-2 text-white">Hubungkan Prestasi Belajar Anda dengan Penghasilan Riil</h2>
-                            <p class="text-white-50 mb-3" style="font-size: 0.98rem; line-height: 1.8;">
-                                Setiap sertifikat kelulusan SKPI dan kit proyek yang Anda kuasai di Skillance Academy langsung menjadi nilai jual utama di <strong>Bursa Freelance Skillance</strong> untuk mendapatkan proyek pembuatan website, aplikasi UMKM, dan konsultasi IT dari klien bisnis!
-                            </p>
-                            <div class="d-flex flex-wrap gap-2 text-white-50 small mb-4">
-                                <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 rounded-pill px-3 py-1"><i class="fa-solid fa-shield-halved text-warning me-1"></i> Badge Terverifikasi</span>
-                                <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 rounded-pill px-3 py-1"><i class="fa-solid fa-hand-holding-dollar text-success me-1"></i> Komisi Pembayaran Aman</span>
-                                <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 rounded-pill px-3 py-1"><i class="fa-solid fa-briefcase text-info me-1"></i> Ratusan Proyek UMKM Aktif</span>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 text-lg-end">
-                            <a href="https://skillance.cloud/dashboard/freelancer/" class="btn btn-warning btn-lg fw-bold px-4 py-3 rounded-pill text-navy shadow w-100 mb-2">
-                                <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Buka Dashboard Freelancer &raquo;
-                            </a>
-                            <a href="https://skillance.cloud/bursa-freelance.php" class="btn btn-outline-light btn-sm rounded-pill px-4 py-2 w-100">
-                                Cari Lowongan Proyek Terbuka
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-4">
-                    <div class="col-md-4">
-                        <div class="bg-white border rounded-3 p-4 shadow-sm h-100 text-center">
-                            <div class="kpi-icon bg-primary bg-opacity-10 text-primary mx-auto mb-3">
-                                <i class="fa-solid fa-id-card"></i>
-                            </div>
-                            <h6 class="fw-bold text-navy mb-2">1. Pasang Kredensial di CV</h6>
-                            <p class="text-muted small mb-0" style="line-height: 1.6;">
-                                Cantumkan tautan sertifikat QR Code Skillance Academy pada resume dan portofolio GitHub Anda untuk meyakinkan klien korporat.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="bg-white border rounded-3 p-4 shadow-sm h-100 text-center">
-                            <div class="kpi-icon bg-success bg-opacity-10 text-success mx-auto mb-3">
-                                <i class="fa-solid fa-handshake"></i>
-                            </div>
-                            <h6 class="fw-bold text-navy mb-2">2. Terima Tawaran Proyek</h6>
-                            <p class="text-muted small mb-0" style="line-height: 1.6;">
-                                Dapatkan notifikasi saat ada pemilik toko, UMKM, atau dinas desa yang membutuhkan pembuatan website atau aplikasi POS kasir.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="bg-white border rounded-3 p-4 shadow-sm h-100 text-center">
-                            <div class="kpi-icon bg-warning bg-opacity-10 text-warning mx-auto mb-3">
-                                <i class="fa-solid fa-money-bill-wave"></i>
-                            </div>
-                            <h6 class="fw-bold text-navy mb-2">3. Pembayaran Masuk Rekening</h6>
-                            <p class="text-muted small mb-0" style="line-height: 1.6;">
-                                Dana proyek disimpan aman di escrow Skillance dan langsung dicairkan ke rekening bank Anda setelah hasil pekerjaan selesai disetujui klien.
-                            </p>
                         </div>
                     </div>
                 </div>

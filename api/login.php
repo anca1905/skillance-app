@@ -6,6 +6,7 @@ header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Methods: POST");
 
 require_once '../config/config.php';
+require_once '../config/auth_helper.php';
 
 $raw = file_get_contents("php://input");
 $data = json_decode($raw);
@@ -27,19 +28,11 @@ if (!empty($data->email) && !empty($data->password)) {
         $user = $result->fetch_assoc();
 
         if (!empty($user['password']) && password_verify($password, $user['password'])) {
-            // Normalisasi 3 Peran Utama: admin, keuangan, pengguna
-            $rawRole = strtolower(trim($user['role'] ?? 'pengguna'));
-            if ($rawRole === 'bendahara') {
-                $role = 'keuangan';
-            } elseif ($rawRole === 'admin') {
-                $role = 'admin';
-            } elseif ($rawRole === 'keuangan') {
-                $role = 'keuangan';
-            } else {
-                $role = 'pengguna';
-            }
-
-            $assignedRoles = $user['assigned_roles'] ?? ($role === 'admin' ? 'admin,keuangan,pengguna' : 'pengguna,mahasiswa,freelancer');
+            // Normalisasi 3 Peran Utama: admin, keuangan, pengguna (mahasiswa & umum; fakultas/ukm via assigned_roles)
+            $role = skillanceNormalizePrimaryRole($user['role'] ?? 'pengguna');
+            $userType = $user['user_type'] ?? 'umum';
+            $defaultAssigned = ($role === 'admin') ? 'admin,keuangan,pengguna' : ('pengguna,' . ($userType === 'mahasiswa' ? 'mahasiswa' : 'umum'));
+            $assignedRoles = !empty($user['assigned_roles']) ? $user['assigned_roles'] : $defaultAssigned;
             $partnerSlug = $user['partner_slug'] ?? 'msc-usn';
             $positionTitle = $user['position_title'] ?? '';
 
@@ -48,35 +41,22 @@ if (!empty($data->email) && !empty($data->password)) {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_email'] = $user['email'];
             $_SESSION['user_photo'] = $user['photo'];
-            $_SESSION['user_type'] = $user['user_type'] ?? 'umum';
+            $_SESSION['user_type'] = $userType;
             $_SESSION['assigned_roles'] = $assignedRoles;
             $_SESSION['partner_slug'] = $partnerSlug;
             $_SESSION['position_title'] = $positionTitle;
 
-            // Direct Redirect Berdasarkan 3 Peran Sederhana
-            if ($role === 'admin') {
-                $redirectTarget = "../dashboard/index.php";
-            } elseif ($role === 'keuangan') {
-                $redirectTarget = "../dashboard/finance/index.php";
-            } else {
-                // Peran Pengguna (Mahasiswa & Freelancer)
-                if (!empty($_SESSION['auth_redirect']) && ($_SESSION['auth_redirect'] === 'academy' || strpos($_SESSION['auth_redirect'], 'academy') !== false)) {
-                    unset($_SESSION['auth_redirect']);
-                    $token = bin2hex(random_bytes(32));
-                    $expiresAt = date('Y-m-d H:i:s', time() + 300);
-                    $ssoStmt = $conn->prepare("INSERT INTO `sso_tokens` (`token`, `user_id`, `expires_at`) VALUES (?, ?, ?)");
-                    if ($ssoStmt) {
-                        $ssoStmt->bind_param("sis", $token, $user['id'], $expiresAt);
-                        $ssoStmt->execute();
-                        $ssoStmt->close();
-                        $redirectTarget = "https://academy.skillance.cloud/auth/sso.php?token=" . urlencode($token) . "&target=my-learning.php";
-                    } else {
-                        $redirectTarget = "https://academy.skillance.cloud/my-learning.php";
-                    }
-                } else {
-                    $redirectTarget = "../dashboard/freelancer/index.php";
-                }
-            }
+            $isAcademyRef = (!empty($_SESSION['auth_redirect']) && ($_SESSION['auth_redirect'] === 'academy' || strpos($_SESSION['auth_redirect'], 'academy') !== false));
+            $academyTarget = $_SESSION['auth_academy_target'] ?? null;
+            unset($_SESSION['auth_redirect'], $_SESSION['auth_academy_target']);
+
+            $userForRedirect = [
+                'id' => $user['id'],
+                'role' => $role,
+                'assigned_roles' => $assignedRoles,
+                'partner_slug' => $partnerSlug
+            ];
+            $redirectTarget = skillanceResolvePostLoginRedirect($conn, $userForRedirect, $academyTarget, $isAcademyRef);
 
             http_response_code(200);
             echo json_encode([

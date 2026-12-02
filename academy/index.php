@@ -871,8 +871,8 @@ $seoBreadcrumbs = [
                         </div>
                         <div class="col-sm-6">
                             <div class="feature-box">
-                                <h6 class="fw-bold text-navy mb-1"><i class="fa-solid fa-certificate text-success me-2"></i>Siap Kerja Freelance</h6>
-                                <p class="text-muted small mb-0">Koneksi langsung ke Bursa Freelance Skillance Indonesia.</p>
+                                <h6 class="fw-bold text-navy mb-1"><i class="fa-solid fa-certificate text-success me-2"></i>Sertifikasi Resmi SKPI</h6>
+                                <p class="text-muted small mb-0">Ujian sertifikat HTML, CSS, JS &amp; PHP 100% gratis ber-QR Code.</p>
                             </div>
                         </div>
                     </div>
@@ -896,8 +896,8 @@ $seoBreadcrumbs = [
                             <a href="partner.php" class="btn btn-navy text-white btn-sm rounded-pill px-3 py-2 fw-bold shadow-sm" style="background-color: #0d2e5c !important; color: #ffffff !important;">
                                 <i class="fa-solid fa-file-pdf text-warning me-1"></i> Pelajari Proposal Kerjasama &raquo;
                             </a>
-                            <a href="https://skillance.cloud/bursa-freelance.php" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2 fw-bold text-navy" style="border: 1.5px solid #0d2e5c; color: #0d2e5c !important;">
-                                <i class="fa-solid fa-briefcase me-1"></i> Bursa Freelance
+                            <a href="exam.php" class="btn btn-outline-navy btn-sm rounded-pill px-3 py-2 fw-bold text-navy" style="border: 1.5px solid #0d2e5c; color: #0d2e5c !important;">
+                                <i class="fa-solid fa-award me-1"></i> Ujian Sertifikasi SKPI
                             </a>
                         </div>
                     </div>
