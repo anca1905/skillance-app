@@ -280,12 +280,35 @@ $seoBreadcrumbs = [
             z-index: 10;
         }
 
-        /* DIGITAL CERTIFICATE CANVAS */
+        /* DIGITAL CERTIFICATE A4 LANDSCAPE STAGE */
+        .cert-stage {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .cert-stage.zoom-scroll {
+            overflow-x: auto;
+            justify-content: flex-start;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 8px;
+        }
+
+        /* DIGITAL CERTIFICATE CANVAS (EXACT A4 LANDSCAPE RATIO 297:210 = 1050x742) */
         .cert-wrapper {
+            width: 1050px;
+            min-width: 1050px;
+            height: 742px;
+            min-height: 742px;
+            flex-shrink: 0;
             background: #ffffff;
             border: 12px solid #0d2e5c;
             border-radius: 12px;
-            padding: 40px 48px;
+            padding: 26px 32px;
+            box-sizing: border-box;
             position: relative;
             box-shadow: 0 10px 35px rgba(0,0,0,0.12);
             background-image: 
@@ -294,14 +317,22 @@ $seoBreadcrumbs = [
                 linear-gradient(to bottom, rgba(13, 46, 92, 0.02) 1px, transparent 1px);
             background-size: 100% 100%, 20px 20px, 20px 20px;
             overflow: hidden;
+            transform-origin: top left;
+            display: flex;
+            flex-direction: column;
         }
 
         /* Inner Ornamental Gold Border */
         .cert-inner-border {
             border: 2px solid #fca311;
             border-radius: 6px;
-            padding: 30px 36px;
+            padding: 22px 30px 18px;
             position: relative;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .cert-inner-border::before {
             content: '❖';
@@ -330,8 +361,8 @@ $seoBreadcrumbs = [
         }
 
         .cert-gold-seal {
-            width: 90px;
-            height: 90px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
             background: radial-gradient(circle, #fca311 0%, #d97706 80%);
             color: #ffffff;
@@ -343,31 +374,101 @@ $seoBreadcrumbs = [
             border: 3px dashed #ffffff;
             text-align: center;
             padding: 6px;
+            flex-shrink: 0;
         }
 
         .cert-recipient-name {
             font-family: 'Cinzel', serif;
-            font-size: 2.2rem;
+            font-size: 2.05rem;
             font-weight: 800;
             color: var(--navy);
             letter-spacing: 1px;
             border-bottom: 2px solid #fca311;
             display: inline-block;
-            padding: 0 30px 8px;
-            margin: 15px 0;
+            padding: 0 30px 6px;
+            margin: 10px 0;
+            line-height: 1.2;
+        }
+
+        /* Competency & Evaluation Fixed Horizontal Row */
+        .cert-eval-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .cert-eval-left {
+            flex: 1;
+            min-width: 0;
+        }
+        .cert-eval-right {
+            flex-shrink: 0;
         }
 
         /* Competency Box */
         .competency-tag {
             background: #f1f5f9;
             color: #334155;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 600;
             padding: 4px 10px;
             border-radius: 6px;
             border: 1px solid #e2e8f0;
             display: inline-block;
             margin: 2px;
+        }
+
+        /* Fixed Horizontal Signature, Stamp & QR Row */
+        .cert-sig-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .cert-sig-col {
+            flex: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .cert-sig-graphic {
+            height: 66px;
+            width: 210px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 4px;
+        }
+        .cert-sig-img {
+            max-height: 58px;
+            max-width: 145px;
+            object-fit: contain;
+            position: relative;
+            z-index: 2;
+        }
+        .cert-stamp-overlay {
+            position: absolute;
+            top: -10px;
+            left: 26px;
+            width: 78px;
+            height: 78px;
+            object-fit: contain;
+            opacity: 0.85;
+            transform: rotate(-10deg);
+            pointer-events: none;
+            z-index: 3;
+        }
+        .cert-sig-line {
+            width: 85%;
+            border-top: 1.5px solid #94a3b8;
+            padding-top: 5px;
         }
 
         /* Action Buttons */
@@ -384,26 +485,6 @@ $seoBreadcrumbs = [
             transform: translateY(-1px);
         }
 
-        /* Mobile Adjustments */
-        @media (max-width: 768px) {
-            .cert-wrapper {
-                padding: 16px;
-                border-width: 6px;
-            }
-            .cert-inner-border {
-                padding: 18px 12px;
-            }
-            .cert-recipient-name {
-                font-size: 1.45rem;
-                padding: 0 10px 5px;
-            }
-            .cert-gold-seal {
-                width: 70px;
-                height: 70px;
-                font-size: 0.7rem;
-            }
-        }
-
         /* Print Mode: Exact Landscape A4 Format */
         @media print {
             .academy-navbar, .top-hub-bar, .course-subnav, .verify-hero, .search-card, .btn-print-hide, .cert-footer-info {
@@ -414,16 +495,36 @@ $seoBreadcrumbs = [
                 margin: 0 !important;
                 padding: 0 !important;
             }
+            main.container {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .cert-stage {
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
             .cert-wrapper {
+                transform: none !important;
+                width: 297mm !important;
+                min-width: 297mm !important;
+                height: 210mm !important;
+                min-height: 210mm !important;
                 box-shadow: none !important;
                 border: 10px solid #0d2e5c !important;
-                page-break-inside: avoid;
-                margin: 0 !important;
-                padding: 24px 30px !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid !important;
+                margin: 0 auto !important;
+                padding: 12mm 14mm !important;
             }
             @page {
                 size: A4 landscape;
-                margin: 1cm;
+                margin: 0;
             }
         }
 
@@ -520,16 +621,24 @@ $seoBreadcrumbs = [
         <?php if ($certificate): ?>
             <!-- CERTIFICATE VERIFIED CARD -->
             <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2 btn-print-hide">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-success px-3 py-2 fs-6 rounded-pill">
-                        <i class="fa-solid fa-circle-check me-1"></i> Status: SERTIFIKAT VALID & TERDAFTAR RESMI
+                <div class="d-flex align-items-center gap-2 mw-100">
+                    <span class="badge bg-success px-3 py-2 rounded-pill text-wrap text-start lh-sm" style="font-size: 0.85rem; white-space: normal;">
+                        <i class="fa-solid fa-circle-check me-1"></i> Status: SERTIFIKAT VALID &amp; TERDAFTAR RESMI
                     </span>
                     <span class="text-muted small d-none d-md-inline">ID: #<?= htmlspecialchars($certificate['id'] ?? '1') ?></span>
                 </div>
                 <?php
-                $certIssueTime = !empty($certificate['issued_at']) ? strtotime($certificate['issued_at']) : time();
+                $certIssueTime = !empty($certificate['issue_date']) ? strtotime($certificate['issue_date']) : time();
                 $certYear = date('Y', $certIssueTime);
                 $certMonth = date('n', $certIssueTime);
+                $certScore = (int)($certificate['score'] ?? 90);
+                if ($certScore >= 90) {
+                    $gradeLabel = 'Grade A (Sangat Memuaskan)';
+                } elseif ($certScore >= 80) {
+                    $gradeLabel = 'Grade A- (Memuaskan)';
+                } else {
+                    $gradeLabel = 'Grade B (Lulus Kompeten)';
+                }
                 $certVerifyUrl = 'https://academy.skillance.cloud/verify.php?cert=' . urlencode($certificate['certificate_no']);
                 $linkedInUrl = 'https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME'
                     . '&name=' . urlencode($certificate['track_title'] . ' Competence')
@@ -560,106 +669,129 @@ $seoBreadcrumbs = [
                 </div>
             </div>
 
-            <!-- PRINTABLE DIGITAL CERTIFICATE CONTAINER -->
-            <div id="certificateCanvas" class="cert-wrapper mb-5">
-                <div class="cert-watermark">SKILLANCE</div>
-                
-                <div class="cert-inner-border">
-                    <!-- HEADER -->
-                    <div class="d-flex justify-content-between align-items-start mb-4">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="p-2 rounded-3 text-white d-flex align-items-center justify-content-center shadow-sm" style="background: #0d2e5c; width: 50px; height: 50px;">
-                                <i class="fa-solid fa-graduation-cap fs-4 text-warning"></i>
+            <!-- MOBILE A4 LANDSCAPE ZOOM HELPER BAR -->
+            <div id="mobileA4Toolbar" class="d-flex d-xl-none justify-content-between align-items-center bg-white border rounded-3 px-3 py-2 mb-3 shadow-sm btn-print-hide">
+                <span class="small text-navy fw-semibold">
+                    <i class="fa-solid fa-file-lines text-warning me-1"></i> Tampilan Asli A4 Landscape
+                </span>
+                <button type="button" id="btnToggleZoomA4" class="btn btn-sm btn-outline-navy rounded-pill px-3 fw-bold" onclick="toggleMobileA4Zoom()" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.78rem;">
+                    <i class="fa-solid fa-magnifying-glass-plus me-1"></i> Mode Geser 100%
+                </button>
+            </div>
+
+            <!-- PRINTABLE DIGITAL CERTIFICATE A4 STAGE -->
+            <div id="certificateStage" class="cert-stage mb-5">
+                <div id="certificateCanvas" class="cert-wrapper">
+                    <div class="cert-watermark">SKILLANCE</div>
+                    
+                    <div class="cert-inner-border">
+                        <!-- HEADER -->
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="p-2 rounded-3 text-white d-flex align-items-center justify-content-center shadow-sm" style="background: #0d2e5c; width: 48px; height: 48px;">
+                                    <i class="fa-solid fa-graduation-cap fs-4 text-warning"></i>
+                                </div>
+                                <div>
+                                    <h4 class="fw-bold mb-0 text-navy font-heading" style="color: #0d2e5c; letter-spacing: -0.5px;">SKILLANCE ACADEMY</h4>
+                                    <small class="text-muted fw-semibold d-block" style="font-size: 0.72rem; letter-spacing: 1px;">INSTITUT PENGEMBANGAN TALENTA DIGITAL INDONESIA &bull; PT SKILLANCE DIGITAL INDONESIA</small>
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="fw-bold mb-0 text-navy font-heading" style="color: #0d2e5c; letter-spacing: -0.5px;">SKILLANCE ACADEMY</h4>
-                                <small class="text-muted fw-semibold" style="font-size: 0.75rem; letter-spacing: 1px;">INSTITUT PENGEMBANGAN TALENTA DIGITAL INDONESIA</small>
+
+                            <!-- GOLD SEAL BADGE -->
+                            <div class="cert-gold-seal">
+                                <i class="fa-solid fa-certificate fs-5 mb-1"></i>
+                                <span style="font-size: 0.6rem; font-weight: 800; line-height: 1.1; text-transform: uppercase;">VALID CREDENTIAL</span>
                             </div>
                         </div>
 
-                        <!-- GOLD SEAL BADGE -->
-                        <div class="cert-gold-seal">
-                            <i class="fa-solid fa-certificate fs-5 mb-1"></i>
-                            <span style="font-size: 0.62rem; font-weight: 800; line-height: 1.1; text-transform: uppercase;">VALID CREDENTIAL</span>
+                        <!-- CERT TITLE -->
+                        <div class="text-center my-auto py-1">
+                            <div class="font-serif-cert text-uppercase fw-bold text-muted small" style="letter-spacing: 3px; font-size: 0.78rem;">SERTIFIKAT KELULUSAN &amp; KOMPETENSI RESMI</div>
+                            <h2 class="font-serif-cert fw-bold text-navy my-1" style="color: #0d2e5c; font-size: 1.8rem; letter-spacing: 2px;">
+                                CERTIFICATE OF EXCELLENCE
+                            </h2>
+                            <p class="text-muted mb-2" style="font-size: 0.84rem;">Nomor Registrasi Kredensial: <strong class="text-dark font-monospace"><?= htmlspecialchars($certificate['certificate_no']) ?></strong></p>
+                            
+                            <p class="text-muted small mb-0">Dengan ini menyatakan bahwa:</p>
+                            <div class="cert-recipient-name">
+                                <?= htmlspecialchars($certificate['recipient_name']) ?>
+                            </div>
+                            <p class="text-muted mb-1" style="font-size: 0.88rem; max-width: 680px; margin: 0 auto; line-height: 1.55;">
+                                Telah berhasil menyelesaikan seluruh kurikulum pembelajaran mandiri, praktikum kode sumber, serta lulus dalam Ujian Kompetensi Komprehensif berstandar industri pada jalur spesialisasi:
+                            </p>
+                            
+                            <h3 class="fw-bold text-navy font-heading my-2" style="color: #0d2e5c; font-size: 1.32rem;">
+                                <?= htmlspecialchars($certificate['track_title']) ?>
+                            </h3>
                         </div>
-                    </div>
 
-                    <!-- CERT TITLE -->
-                    <div class="text-center my-4">
-                        <div class="font-serif-cert text-uppercase fw-bold text-muted small" style="letter-spacing: 3px;">SERTIFIKAT KELULUSAN & KOMPETENSI RESMI</div>
-                        <h2 class="font-serif-cert fw-bold text-navy my-2" style="color: #0d2e5c; font-size: 1.9rem; letter-spacing: 2px;">
-                            CERTIFICATE OF EXCELLENCE
-                        </h2>
-                        <p class="text-muted mb-3" style="font-size: 0.88rem;">Nomor Registrasi Kredensial: <strong class="text-dark font-monospace"><?= htmlspecialchars($certificate['certificate_no']) ?></strong></p>
-                        
-                        <p class="text-muted small mb-1">Dengan ini menyatakan bahwa:</p>
-                        <div class="cert-recipient-name">
-                            <?= htmlspecialchars($certificate['recipient_name']) ?>
+                        <!-- COMPETENCIES & EVALUATION (FIXED HORIZONTAL) -->
+                        <div class="cert-eval-row">
+                            <div class="cert-eval-left">
+                                <h6 class="fw-bold text-navy mb-2" style="font-size: 0.82rem;"><i class="fa-solid fa-list-check text-warning me-1"></i> Cakupan Kompetensi Keahlian Teknis:</h6>
+                                <div class="d-flex flex-wrap">
+                                    <?php 
+                                    $compList = explode(',', $certificate['competencies'] ?? '');
+                                    foreach ($compList as $cp): 
+                                        $cp = trim($cp);
+                                        if (!empty($cp)):
+                                    ?>
+                                        <span class="competency-tag"><i class="fa-solid fa-check text-success me-1"></i> <?= htmlspecialchars($cp) ?></span>
+                                    <?php 
+                                        endif;
+                                    endforeach; 
+                                    ?>
+                                </div>
+                            </div>
+                            <div class="cert-eval-right">
+                                <div class="px-3 py-2 rounded-3 bg-light border text-center" style="min-width: 175px;">
+                                    <span class="d-block small text-muted fw-bold" style="font-size: 0.72rem;">NILAI EVALUASI</span>
+                                    <span class="fw-bold text-success font-heading d-block" style="font-size: 2.1rem; line-height: 1.1;"><?= $certScore ?></span>
+                                    <span class="d-block text-muted" style="font-size: 0.72rem;"><?= htmlspecialchars($gradeLabel) ?></span>
+                                </div>
+                            </div>
                         </div>
-                        <p class="text-muted" style="font-size: 0.95rem; max-width: 680px; margin: 0 auto; line-height: 1.7;">
-                            Telah berhasil menyelesaikan seluruh kurikulum pembelajaran mandiri, praktikum kode sumber, serta lulus dalam Ujian Kompetensi Komprehensif berstandar industri pada jalur spesialisasi:
-                        </p>
-                        
-                        <h3 class="fw-bold text-navy font-heading my-3" style="color: #0d2e5c;">
-                            <?= htmlspecialchars($certificate['track_title']) ?>
-                        </h3>
-                    </div>
 
-                    <!-- COMPETENCIES & EVALUATION -->
-                    <div class="row align-items-center my-4 pt-3 border-top">
-                        <div class="col-md-8 col-sm-7">
-                            <h6 class="fw-bold text-navy mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-list-check text-warning me-1"></i> Cakupan Kompetensi Keahlian Teknis:</h6>
-                            <div class="d-flex flex-wrap">
+                        <!-- SIGNATURES, OFFICIAL STAMP & QR CODE (FIXED HORIZONTAL) -->
+                        <div class="cert-sig-row">
+                            <div class="cert-sig-col">
+                                <div class="cert-sig-graphic">
+                                    <img src="assets/img/ttd-muh-arsyad-ramsi.png" alt="Tanda Tangan Muh. Arsyad Ramsi" class="cert-sig-img">
+                                    <img src="assets/img/stempel_skillance_navy.png" alt="Stempel Resmi PT Skillance Digital Indonesia" class="cert-stamp-overlay">
+                                </div>
+                                <div class="cert-sig-line">
+                                    <div class="fw-bold text-dark small" style="font-size: 0.82rem;">Muh. Arsyad Ramsi</div>
+                                    <small class="text-muted d-block" style="font-size: 0.68rem;">Direktur Utama &amp; Head of Academy</small>
+                                    <small class="text-muted d-block" style="font-size: 0.66rem;">PT Skillance Digital Indonesia</small>
+                                </div>
+                            </div>
+
+                            <div class="cert-sig-col">
                                 <?php 
-                                $compList = explode(',', $certificate['competencies'] ?? '');
-                                foreach ($compList as $cp): 
-                                    $cp = trim($cp);
-                                    if (!empty($cp)):
+                                $verifyUrl = "https://academy.skillance.cloud/verify.php?cert=" . urlencode($certificate['certificate_no']);
+                                $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
                                 ?>
-                                    <span class="competency-tag"><i class="fa-solid fa-check text-success me-1"></i> <?= htmlspecialchars($cp) ?></span>
-                                <?php 
-                                    endif;
-                                endforeach; 
-                                ?>
+                                <img src="<?= $qrUrl ?>" crossorigin="anonymous" alt="QR Code Verifikasi" width="80" height="80" class="border p-1 bg-white rounded shadow-sm mb-1">
+                                <small class="d-block text-muted font-monospace" style="font-size: 0.64rem;">Scan untuk Validasi Online</small>
+                                <small class="d-block text-muted" style="font-size: 0.60rem;">academy.skillance.cloud/verify.php</small>
+                            </div>
+
+                            <div class="cert-sig-col">
+                                <div class="cert-sig-graphic" style="flex-direction: column; justify-content: center;">
+                                    <div class="px-3 py-1 rounded-pill border border-success bg-success bg-opacity-10 text-success fw-bold mb-1" style="font-size: 0.68rem;">
+                                        <i class="fa-solid fa-shield-halved me-1"></i> TERVERIFIKASI DIGITAL
+                                    </div>
+                                    <div class="text-muted font-monospace" style="font-size: 0.64rem;">NIB. 100000011940526</div>
+                                </div>
+                                <div class="cert-sig-line">
+                                    <div class="fw-bold text-dark small" style="font-size: 0.82rem;">Tanggal Terbit Resmi</div>
+                                    <small class="text-muted d-block fw-semibold" style="font-size: 0.72rem;"><?= date('d F Y', $certIssueTime) ?></small>
+                                    <small class="text-muted d-block" style="font-size: 0.66rem;">Biro Sertifikasi &amp; Kredensial</small>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-5 text-sm-end mt-3 mt-sm-0">
-                            <div class="p-3 rounded-3 bg-light border text-center d-inline-block">
-                                <span class="d-block small text-muted fw-bold">NILAI EVALUASI</span>
-                                <span class="display-6 fw-bold text-success font-heading"><?= (int)$certificate['score'] ?></span>
-                                <span class="d-block text-muted" style="font-size: 0.75rem;">Grade A (Sangat Memuaskan)</span>
-                            </div>
-                        </div>
+
                     </div>
-
-                    <!-- SIGNATURES & QR CODE -->
-                    <div class="row align-items-end mt-4 pt-3 border-top g-3">
-                        <div class="col-4 text-center">
-                            <div class="d-flex align-items-center justify-content-center mb-1" style="height: 55px;">
-                                <img src="assets/img/ttd-muh-arsyad-ramsi.png" alt="Tanda Tangan Muh Arsyad Ramsi" style="max-height: 55px; max-width: 140px; object-fit: contain;">
-                            </div>
-                            <div class="fw-bold text-dark small" style="border-top: 1px solid #94a3b8; padding-top: 4px;">Muh Arsyad Ramsi</div>
-                            <small class="text-muted d-block" style="font-size: 0.7rem;">Head of Curriculum & Technology</small>
-                            <small class="text-muted d-block" style="font-size: 0.68rem;">Skillance Academy Indonesia</small>
-                        </div>
-
-                        <div class="col-4 text-center">
-                            <?php 
-                            $verifyUrl = "https://academy.skillance.cloud/verify.php?cert=" . urlencode($certificate['certificate_no']);
-                            $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" . urlencode($verifyUrl);
-                            ?>
-                            <img src="<?= $qrUrl ?>" alt="QR Code Verifikasi" width="90" height="90" class="img-fluid border p-1 bg-white rounded shadow-sm">
-                            <small class="d-block text-muted font-monospace mt-1" style="font-size: 0.65rem;">Scan untuk Validasi Online</small>
-                        </div>
-
-                        <div class="col-4 text-center">
-                            <div class="font-signature text-navy" style="font-size: 2.1rem; line-height: 1; color: #0d2e5c;">Skillance ID</div>
-                            <div class="fw-bold text-dark small" style="border-top: 1px solid #94a3b8; padding-top: 4px;">Tanggal Terbit Resmi</div>
-                            <small class="text-muted d-block fw-semibold" style="font-size: 0.75rem;"><?= date('d F Y', strtotime($certificate['issue_date'])) ?></small>
-                            <small class="text-muted d-block" style="font-size: 0.68rem;">Biro Sertifikasi & Kredensial</small>
-                        </div>
-                    </div>
-
                 </div>
             </div>
 
@@ -731,6 +863,113 @@ $seoBreadcrumbs = [
     <?php include __DIR__ . '/includes/footer.php'; ?>
 
     <script>
+        let isMobileZoom100 = false;
+
+        function fitCertificateA4() {
+            const stage = document.getElementById('certificateStage');
+            const canvas = document.getElementById('certificateCanvas');
+            if (!stage || !canvas) return;
+
+            if (isMobileZoom100) {
+                stage.classList.add('zoom-scroll');
+                stage.style.display = 'block';
+                stage.style.height = '760px';
+                canvas.style.transform = 'none';
+                return;
+            }
+
+            stage.classList.remove('zoom-scroll');
+            const availableWidth = stage.clientWidth;
+            const targetWidth = 1050;
+            const targetHeight = 742;
+
+            if (availableWidth < targetWidth) {
+                const scale = availableWidth / targetWidth;
+                stage.style.display = 'block';
+                stage.style.height = Math.ceil(targetHeight * scale) + 'px';
+                canvas.style.transformOrigin = 'top left';
+                canvas.style.transform = 'scale(' + scale + ')';
+            } else {
+                stage.style.display = 'flex';
+                stage.style.height = targetHeight + 'px';
+                canvas.style.transform = 'none';
+            }
+        }
+
+        function toggleMobileA4Zoom() {
+            isMobileZoom100 = !isMobileZoom100;
+            const btn = document.getElementById('btnToggleZoomA4');
+            if (btn) {
+                if (isMobileZoom100) {
+                    btn.innerHTML = '<i class="fa-solid fa-compress me-1"></i> Pas-kan Layar';
+                    btn.classList.remove('btn-outline-navy');
+                    btn.classList.add('btn-navy', 'text-white');
+                } else {
+                    btn.innerHTML = '<i class="fa-solid fa-magnifying-glass-plus me-1"></i> Mode Geser 100%';
+                    btn.classList.remove('btn-navy', 'text-white');
+                    btn.classList.add('btn-outline-navy');
+                }
+            }
+            fitCertificateA4();
+        }
+
+        function downloadCertificatePDF() {
+            const stage = document.getElementById('certificateStage');
+            const canvas = document.getElementById('certificateCanvas');
+            const btn = document.getElementById('btnDownloadPdf');
+            if (!stage || !canvas) return;
+
+            const origBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Menyiapkan PDF A4...';
+            }
+
+            // Reset transform temporarily so html2canvas captures full crisp 1050x742 A4 Landscape
+            stage.style.display = 'block';
+            stage.style.overflow = 'visible';
+            stage.style.height = '742px';
+            canvas.style.transform = 'none';
+
+            const certNoSafe = <?= json_encode(preg_replace('/[^A-Za-z0-9_-]/', '_', $certificate['certificate_no'] ?? 'Skillance_Cert')) ?>;
+            const opt = {
+                margin: 0,
+                filename: 'Sertifikat_Skillance_' + certNoSafe + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    width: 1050,
+                    height: 742,
+                    windowWidth: 1050
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(canvas).save().then(() => {
+                stage.style.overflow = '';
+                fitCertificateA4();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                }
+            }).catch(() => {
+                stage.style.overflow = '';
+                fitCertificateA4();
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                }
+                alert('Gagal membuat PDF otomatis. Anda dapat menggunakan tombol Cetak Printer -> Simpan sebagai PDF.');
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', fitCertificateA4);
+        window.addEventListener('resize', fitCertificateA4);
+
         function copyShareUrl() {
             const url = window.location.href;
             navigator.clipboard.writeText(url).then(() => {
