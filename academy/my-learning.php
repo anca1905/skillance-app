@@ -922,6 +922,15 @@ $seoBreadcrumbs = [
                                                         </div>
                                                     </a>
                                                 </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=qa" class="quick-course-card">
+                                                        <i class="fa-solid fa-vial-circle-check text-teal fs-3" style="color:#0d9488;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">QA &amp; Testing</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">Manual &amp; Automation</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

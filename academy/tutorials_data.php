@@ -166,6 +166,15 @@ foreach ($uiuxCategories as $catName => $catTopics) {
     }
 }
 
+$qaData = require __DIR__ . '/data/qa_tutorial.php';
+$qaCategories = $qaData['categories'] ?? [];
+$qaFlattenedTopics = [];
+foreach ($qaCategories as $catName => $catTopics) {
+    foreach ($catTopics as $tKey => $tData) {
+        $qaFlattenedTopics[$tKey] = $tData;
+    }
+}
+
 $tutorials = [
 
     'html' => [
@@ -378,6 +387,16 @@ $tutorials = [
         'desc' => 'Desain pengalaman pengguna (UX) dan antarmuka visual (UI) modern menggunakan prinsip Design Thinking, Auto-Layout Figma, dan Design System.',
         'categories' => $uiuxCategories,
         'topics' => $uiuxFlattenedTopics
+    ],
+    'qa' => [
+        'name' => 'QA & Software Testing Masterclass',
+        'short_name' => 'QA & Testing',
+        'badge' => 'Manual, Automation & Security',
+        'icon' => 'fa-solid fa-vial-circle-check',
+        'color' => '#0d9488',
+        'desc' => 'Kuasai fondasi QA ISTQB, Test Design (EP/BVA), Bug Reporting, Unit Test/TDD, API Testing Postman, E2E Playwright, Performance k6, OWASP Security & CI/CD Quality Gates dengan analogi & lab interaktif.',
+        'categories' => $qaCategories,
+        'topics' => $qaFlattenedTopics
     ]
 ];
 

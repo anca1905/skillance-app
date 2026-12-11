@@ -191,6 +191,36 @@ $glossaryTerms = [
         'cat_name' => 'Git & DevOps',
         'desc' => 'Server perantara yang menerima permintaan dari internet dan meneruskannya ke server aplikasi backend (Node, PHP-FPM, Python) sekaligus mengelola SSL/HTTPS dan caching.',
         'example' => 'location / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_set_header Host $host;\n}'
+    ],
+
+    // QA & SOFTWARE TESTING
+    [
+        'term' => 'Equivalence Partitioning & BVA',
+        'cat' => 'qa',
+        'cat_name' => 'QA & Testing',
+        'desc' => 'Teknik Black-Box Testing untuk memangkas jumlah test case dengan membagi rentang input ke partisi setara (EP) lalu fokus menguji nilai tepi batas minimum-maksimum (Boundary Value Analysis).',
+        'example' => 'Aturan Umur 18-60 tahun:\nValid: 18, 35, 60 | Invalid: 17 (min-1), 61 (max+1)'
+    ],
+    [
+        'term' => 'Severity vs Priority (Bug Report)',
+        'cat' => 'qa',
+        'cat_name' => 'QA & Testing',
+        'desc' => 'Severity mengukur dampak teknis bug terhadap fungsi sistem (misal crash/data hilang), sedangkan Priority mengukur urgensi bisnis kapan bug harus segera diperbaiki oleh tim developer.',
+        'example' => 'Logo typo di halaman checkout: Low Severity, High Priority\nTombol cetak struk tersembunyi error 500: High Severity, Medium Priority'
+    ],
+    [
+        'term' => 'Test Pyramid & AAA Pattern',
+        'cat' => 'qa',
+        'cat_name' => 'QA & Testing',
+        'desc' => 'Strategi proporsi tes (banyak Unit Test cepat di bawah, Integration/API di tengah, sedikit E2E di puncak) dengan struktur tes bersih Arrange-Act-Assert (Siapkan-Jalankan-Verifikasi).',
+        'example' => '// Arrange -> Act -> Assert\nconst total = hitungDiskon(100000, 10);\nexpect(total).toBe(90000);'
+    ],
+    [
+        'term' => 'Page Object Model (POM) & Playwright',
+        'cat' => 'qa',
+        'cat_name' => 'QA & Testing',
+        'desc' => 'Pola desain test automation yang memisahkan selector elemen UI ke dalam kelas/objek halaman terpisah agar skrip E2E Playwright tetap rapi dan mudah dirawat saat UI berubah.',
+        'example' => 'await loginPage.isiKredensial("qa@skillance.cloud", "Rahasia123");\nawait expect(page.getByRole("heading")).toBeVisible();'
     ]
 ];
 ?>
@@ -305,6 +335,7 @@ $glossaryTerms = [
             <button type="button" class="category-filter-btn" data-category="database" onclick="filterGlossary('database', this)">Database SQL</button>
             <button type="button" class="category-filter-btn" data-category="mobile" onclick="filterGlossary('mobile', this)">Mobile & UI/UX</button>
             <button type="button" class="category-filter-btn" data-category="devops" onclick="filterGlossary('devops', this)">Git & DevOps</button>
+            <button type="button" class="category-filter-btn" data-category="qa" onclick="filterGlossary('qa', this)">QA &amp; Testing</button>
         </div>
 
         <div class="d-flex justify-content-between align-items-center mb-3">

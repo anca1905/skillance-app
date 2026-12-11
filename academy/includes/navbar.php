@@ -402,6 +402,7 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
         <a href="learn.php?c=vue" class="course-nav-item <?= ($currentCourse === 'vue') ? 'active' : '' ?>"><i class="fa-brands fa-vuejs me-1 text-success"></i> VUE</a>
         <a href="learn.php?c=flutter" class="course-nav-item <?= ($currentCourse === 'flutter') ? 'active' : '' ?>"><i class="fa-solid fa-mobile-screen-button me-1 text-info"></i> FLUTTER</a>
         <a href="learn.php?c=uiux" class="course-nav-item <?= ($currentCourse === 'uiux') ? 'active' : '' ?>"><i class="fa-solid fa-bezier-curve me-1 text-warning"></i> UI/UX</a>
+        <a href="learn.php?c=qa" class="course-nav-item <?= ($currentCourse === 'qa') ? 'active' : '' ?>"><i class="fa-solid fa-vial-circle-check me-1 text-success"></i> QA &amp; Testing</a>
     </div>
 </div>
 <?php endif; ?>

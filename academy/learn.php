@@ -35,6 +35,7 @@ $nextTopicKey = ($currentIndex < count($topicKeys) - 1) ? $topicKeys[$currentInd
 $ogMap = [
     'flutter' => 'https://academy.skillance.cloud/assets/img/og-flutter.png',
     'uiux'    => 'https://academy.skillance.cloud/assets/img/og-uiux.png',
+    'qa'      => 'https://academy.skillance.cloud/assets/img/og-qa.png',
 ];
 $seoOgImage = $ogMap[$currentCourse] ?? 'https://academy.skillance.cloud/assets/img/og-learn.png';
 $seoTitle = $currentTopic['title'] . ' - Tutorial ' . $courseData['name'] . ' | Skillance Academy';
@@ -778,6 +779,7 @@ $seoCustomSchemaJson = json_encode([
                         'flutter' => 'dart',
                         'vue' => 'html',
                         'jquery' => 'javascript',
+                        'qa' => 'html',
                     ];
                     $codeLangClass = $prismLangMap[$currentCourse] ?? 'html';
                 ?>

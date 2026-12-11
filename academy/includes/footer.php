@@ -38,6 +38,7 @@
                     <li><a href="learn.php?c=php" class="text-decoration-none text-secondary"><i class="fa-brands fa-php text-primary me-1"></i> Backend PHP 8 & Database SQL</a></li>
                     <li><a href="learn.php?c=flutter" class="text-decoration-none text-secondary"><i class="fa-brands fa-flutter text-info me-1"></i> Mobile App Flutter & Dart</a></li>
                     <li><a href="learn.php?c=uiux" class="text-decoration-none text-secondary"><i class="fa-brands fa-figma text-danger me-1"></i> Desain UI/UX & Prototipe</a></li>
+                    <li><a href="learn.php?c=qa" class="text-decoration-none text-secondary"><i class="fa-solid fa-vial-circle-check text-success me-1"></i> QA & Software Testing</a></li>
                     <li><a href="roadmap.php" class="text-decoration-none text-primary fw-semibold"><i class="fa-solid fa-compass me-1"></i> Jelajahi Seluruh Roadmap &raquo;</a></li>
                 </ul>
             </div>

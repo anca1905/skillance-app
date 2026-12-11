@@ -682,6 +682,28 @@ $seoBreadcrumbs = [
                     </div>
                 </div>
 
+                <!-- CARD 7: QA & SOFTWARE TESTING -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="course-card">
+                        <div class="course-card-header">
+                            <div class="course-icon-box" style="background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4;">
+                                <i class="fa-solid fa-vial-circle-check"></i>
+                            </div>
+                            <span class="course-badge-tag" style="background: #ccfbf1; color: #0f766e;">Quality Engineering</span>
+                        </div>
+                        <h3 class="course-title">QA &amp; Software Testing</h3>
+                        <p class="course-desc">Kuasai Manual Testing (ISTQB, EP/BVA), Bug Reporting, Unit Test/TDD, API Postman, E2E Playwright, Performance k6 &amp; Security OWASP dengan lab interaktif.</p>
+                        <div class="d-flex gap-2 pt-3 border-top">
+                            <a href="learn.php?c=qa" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=qa" class="btn-tryit-outline" title="Coba Simulasi QA Lab">
+                                <i class="fa-solid fa-vial"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>

@@ -16,7 +16,8 @@ $trackTotalModules = [
     'web_frontend'  => 7,
     'backend_api'   => 4,
     'mobile_flutter'=> 4,
-    'uiux_design'   => 4
+    'uiux_design'   => 4,
+    'qa_engineering'=> 3
 ];
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -123,7 +124,8 @@ if ($method === 'POST') {
             'web_frontend'  => 'Frontend Web Specialist',
             'backend_api'   => 'Backend & API Engineer',
             'mobile_flutter'=> 'Flutter Mobile Developer',
-            'uiux_design'   => 'Product UI/UX Designer'
+            'uiux_design'   => 'Product UI/UX Designer',
+            'qa_engineering'=> 'QA & Quality Engineer'
         ];
         $badgeTitle = $badgeNames[$trackId] ?? 'Skillance Certified Graduate';
 

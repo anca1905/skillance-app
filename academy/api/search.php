@@ -17,6 +17,8 @@ if (empty($query) || empty($tokens)) {
         ['c' => 'flutter', 'p' => 'flutter_install'],
         ['c' => 'flutter', 'p' => 'flutter_ai_apps'],
         ['c' => 'uiux', 'p' => 'uiux_auto_layout'],
+        ['c' => 'qa', 'p' => 'qa_intro'],
+        ['c' => 'qa', 'p' => 'qa_playwright_e2e'],
         ['c' => 'vue', 'p' => 'vue_home'],
         ['c' => 'python', 'p' => 'py_intro'],
         ['c' => 'html', 'p' => 'html_intro'],

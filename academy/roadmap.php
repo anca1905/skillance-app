@@ -10,7 +10,7 @@ $avatarUrl = $_SESSION['user_photo'] ?? ('https://ui-avatars.com/api/?name=' . u
 $isLoggedIn = !empty($userId);
 
 // Get initial active path from query string or default to 'frontend'
-$validPaths = ['frontend', 'backend', 'fullstack', 'python', 'java', 'cpp', 'mobile', 'uiux'];
+$validPaths = ['frontend', 'backend', 'fullstack', 'python', 'java', 'cpp', 'mobile', 'uiux', 'qa'];
 $activePath = $_GET['path'] ?? 'frontend';
 if (!in_array($activePath, $validPaths)) {
     $activePath = 'frontend';
@@ -582,6 +582,13 @@ $seoBreadcrumbs = [
                 <div class="text-start">
                     <div class="fw-bold" style="font-size: 0.95rem;">UI/UX Designer</div>
                     <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Figma, Wireframing, UX</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'qa') ? 'active' : '' ?>" onclick="switchPath('qa')">
+                <i class="fa-solid fa-vial-circle-check fs-5 path-icon text-success"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">QA &amp; Test Engineer</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Manual, API, Playwright</small>
                 </div>
             </button>
         </div>
@@ -2144,6 +2151,92 @@ $seoBreadcrumbs = [
             </div>
         </section>
 
+        <!-- PATH 6: QA & SOFTWARE TEST ENGINEER -->
+        <section id="path-qa" class="roadmap-path-section" style="<?= ($activePath === 'qa') ? '' : 'display:none;' ?>">
+            <div class="timeline-container">
+
+                <div class="timeline-step">
+                    <div class="timeline-node">1</div>
+                    <div class="step-card">
+                        <span class="step-badge bg-success-subtle text-success-emphasis mb-2 d-inline-block">Tahap 1: Fondasi ISTQB &amp; Manual Testing</span>
+                        <h4 class="fw-bold text-navy mb-2">Mindset QA, STLC, Test Design (EP/BVA) &amp; Bug Reporting</h4>
+                        <p class="text-muted small mb-3">Pahami perbedaan QA vs QC vs Testing, 7 Prinsip Pengujian ISTQB, Equivalence Partitioning, Boundary Value Analysis, serta menulis Bug Report berstandar Jira (Severity vs Priority).</p>
+                        <label class="skill-item">
+                            <input type="checkbox" class="skill-checkbox" data-skill="qa_manual_istqb">
+                            <span>SDLC vs STLC, Testing Pyramid, Test Plan, Equivalence Partitioning, Boundary Value Analysis &amp; Bug Lifecycle</span>
+                        </label>
+                        <div class="mt-2">
+                            <a href="learn.php?c=qa&p=qa_intro" class="btn btn-sm btn-outline-navy rounded-pill fw-semibold" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.8rem;">
+                                <i class="fa-solid fa-vial-circle-check me-1 text-success"></i> Pelajari Fondasi &amp; Manual QA &raquo;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="timeline-node">2</div>
+                    <div class="step-card">
+                        <span class="step-badge bg-primary-subtle text-primary-emphasis mb-2 d-inline-block">Tahap 2: Unit Test, TDD/BDD &amp; API Testing</span>
+                        <h4 class="fw-bold text-navy mb-2">Unit Testing (AAA), Gherkin BDD &amp; REST API Postman</h4>
+                        <p class="text-muted small mb-3">Kuasai pola Arrange-Act-Assert, siklus Red-Green-Refactor (TDD), spesifikasi Gherkin (Given-When-Then), serta validasi status HTTP, schema JSON &amp; Newman CLI untuk API.</p>
+                        <label class="skill-item">
+                            <input type="checkbox" class="skill-checkbox" data-skill="qa_unit_api">
+                            <span>AAA Unit Test &amp; Mocking, Red-Green-Refactor TDD, BDD Gherkin, Postman Pre-request/Tests &amp; JSON Schema</span>
+                        </label>
+                        <div class="mt-2">
+                            <a href="learn.php?c=qa&p=qa_api_fundamentals" class="btn btn-sm btn-outline-navy rounded-pill fw-semibold" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.8rem;">
+                                <i class="fa-solid fa-plug-circle-check me-1 text-primary"></i> Pelajari Unit Test &amp; API Testing &raquo;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="timeline-node">3</div>
+                    <div class="step-card">
+                        <span class="step-badge bg-info-subtle text-info-emphasis mb-2 d-inline-block">Tahap 3: E2E Web Automation</span>
+                        <h4 class="fw-bold text-navy mb-2">Playwright Automation, Page Object Model &amp; Regression</h4>
+                        <p class="text-muted small mb-3">Bangun skrip automasi browser modern anti-flaky menggunakan Playwright Auto-Wait, pola Page Object Model (POM), Smoke vs Regression Suite, serta Visual Snapshot Diff.</p>
+                        <label class="skill-item">
+                            <input type="checkbox" class="skill-checkbox" data-skill="qa_e2e_playwright">
+                            <span>Auto-Waiting Locator (getByRole/getByTestId), Page Object Model, Network Intercept &amp; Regression Visual Diff</span>
+                        </label>
+                        <div class="mt-2">
+                            <a href="learn.php?c=qa&p=qa_playwright_e2e" class="btn btn-sm btn-outline-navy rounded-pill fw-semibold" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.8rem;">
+                                <i class="fa-solid fa-robot me-1 text-info"></i> Pelajari Playwright &amp; POM &raquo;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="timeline-node">4</div>
+                    <div class="step-card">
+                        <span class="step-badge bg-warning-subtle text-warning-emphasis mb-2 d-inline-block">Tahap 4: Non-Functional &amp; Quality Gates</span>
+                        <h4 class="fw-bold text-navy mb-2">Performance k6, Security OWASP, A11y &amp; CI/CD Gates</h4>
+                        <p class="text-muted small mb-3">Ukur ketahanan beban dengan k6 Load/Stress Test, cegah celah OWASP Top 10 (SQLi/XSS/IDOR), audit aksesibilitas WCAG 2.1 AA, dan otomasi Quality Gate di GitHub Actions.</p>
+                        <div class="project-highlight">
+                            <small class="fw-bold text-warning-emphasis d-block mb-1"><i class="fa-solid fa-trophy me-1"></i> Portofolio Akhir QA Engineer:</small>
+                            <span class="small text-secondary">Pipeline Quality Assurance end-to-end untuk aplikasi e-commerce: Test Plan, Newman API Suite, Playwright POM E2E, &amp; k6 Threshold di CI/CD.</span>
+                        </div>
+                        <label class="skill-item mt-2">
+                            <input type="checkbox" class="skill-checkbox" data-skill="qa_nonfunc_cicd">
+                            <span>k6 p95 Latency &amp; Error Rate, OWASP IDOR/XSS Check, WCAG Contrast &amp; GitHub Actions Quality Gate</span>
+                        </label>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <a href="learn.php?c=qa&p=qa_cicd_quality_gate" class="btn btn-sm btn-outline-navy rounded-pill fw-semibold" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.8rem;">
+                                <i class="fa-solid fa-shield-halved me-1 text-success"></i> Pelajari Security &amp; CI/CD Gates &raquo;
+                            </a>
+                            <a href="exam.php?track=qa" class="btn btn-sm btn-warning rounded-pill fw-bold text-navy" style="font-size: 0.8rem;">
+                                <i class="fa-solid fa-award me-1"></i> Ambil Ujian Sertifikasi QA &raquo;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
     </main>
 
     <?php include __DIR__ . '/includes/footer.php'; ?>
@@ -2182,6 +2275,10 @@ $seoBreadcrumbs = [
             uiux: {
                 title: "Jalur UI/UX Designer",
                 desc: "Merancang pengalaman pengguna (UX) dan antarmuka visual (UI) modern menggunakan Figma."
+            },
+            qa: {
+                title: "Jalur QA & Software Test Engineer",
+                desc: "Menjaga kualitas perangkat lunak dari Manual Testing ISTQB, API Postman, Playwright E2E hingga CI/CD Quality Gates."
             }
         };
 

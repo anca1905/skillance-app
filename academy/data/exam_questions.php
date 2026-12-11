@@ -1201,6 +1201,120 @@ return [
         ]
     ],
 
+    'qa' => [
+        'title' => 'Sertifikat Kompetensi QA & Software Testing Engineering',
+        'code' => 'QA',
+        'course_id' => 'qa',
+        'type' => 'course',
+        'price' => 19000,
+        'original_price' => 49000,
+        'duration_minutes' => 15,
+        'passing_score' => 70,
+        'competencies' => 'ISTQB Testing Principles & STLC, Black-Box Design (EP & BVA), Bug Lifecycle Reporting, Unit Testing & TDD/BDD Gherkin, REST API Testing (Postman), Playwright E2E & POM, Performance k6 & Security OWASP Top 10',
+        'questions' => [
+            [
+                'q' => 'Salah satu dari 7 Prinsip Pengujian menurut standar ISTQB menyatakan "Pesticide Paradox". Apa makna praktis prinsip tersebut?',
+                'options' => [
+                    'Testing dapat membuktikan 100% aplikasi bebas dari bug',
+                    'Jika test case yang sama dijalankan berulang-ulang tanpa pembaruan, pengujian tersebut tidak akan menemukan bug baru',
+                    'Bug selalu tersebar merata di setiap modul aplikasi',
+                    'Pengujian sebaiknya dilakukan hanya tepat sebelum rilis produksi'
+                ],
+                'ans' => 1,
+                'exp' => 'Seperti hama yang kebal terhadap pestisida yang sama, test case harus ditinjau dan diperbarui berkala agar mampu menangkap cacat baru.'
+            ],
+            [
+                'q' => 'Untuk field input diskon dengan aturan valid 1% hingga 50%, pasangan nilai batas paling efektif menurut teknik Boundary Value Analysis (BVA) adalah:',
+                'options' => ['0, 1, 2, 49, 50, 51', '10, 20, 30, 40', '5, 25, 45', '-100, 25, 200'],
+                'ans' => 0,
+                'exp' => 'BVA memfokuskan uji pada batas bawah-atas dan titik tetangganya tepat di dalam/luar batas (min-1, min, min+1, max-1, max, max+1).'
+            ],
+            [
+                'q' => 'Sebuah logo perusahaan di halaman login terpotong sedikit secara visual sehingga merusak citra saat presentasi ke klien besar, meski fitur login berjalan lancar. Klasifikasi bug report yang paling tepat adalah:',
+                'options' => [
+                    'Critical Severity - Low Priority',
+                    'Low Severity - High Priority',
+                    'High Severity - Low Priority',
+                    'Blocker Severity - Medium Priority'
+                ],
+                'ans' => 1,
+                'exp' => 'Dampak fungsional teknisnya kecil (Low Severity), tetapi urgensi bisnis menjelang presentasi klien tinggi (High Priority).'
+            ],
+            [
+                'q' => 'Dalam piramida pengujian modern (Testing Pyramid), lapisan tes manakah yang seharusnya memiliki porsi terbanyak dan waktu eksekusi tercepat?',
+                'options' => ['End-to-End (E2E) UI Test', 'Manual Exploratory Test', 'Unit Test', 'Soak Performance Test'],
+                'ans' => 2,
+                'exp' => 'Unit Test menguji fungsi/logika terisolasi dalam milidetik sehingga murah, cepat memberi umpan balik, dan mendominasi fondasi piramida.'
+            ],
+            [
+                'q' => 'Urutan siklus Test-Driven Development (TDD) yang benar saat mengembangkan fungsi baru adalah:',
+                'options' => [
+                    'Refactor -> Green -> Red',
+                    'Red (tulis test gagal) -> Green (tulis kode minimal agar lulus) -> Refactor (rapikan kode)',
+                    'Code -> Deploy -> Test',
+                    'Green -> Red -> Deploy'
+                ],
+                'ans' => 1,
+                'exp' => 'TDD dimulai dengan menulis test yang gagal (Red), mengimplementasikan kode secukupnya agar lulus (Green), lalu menyempurnakan struktur (Refactor).'
+            ],
+            [
+                'q' => 'Dalam Behavior-Driven Development (BDD) format Gherkin, kata kunci `Given - When - Then` berturut-turut merepresentasikan:',
+                'options' => [
+                    'Author, Tanggal Rilis, dan Server',
+                    'Kondisi awal (Prasyarat), Aksi pemicu pengguna, dan Hasil yang diharapkan',
+                    'Endpoint API, Status Code, dan Latency',
+                    'Browser, Resolusi Layar, dan Screenshot'
+                ],
+                'ans' => 1,
+                'exp' => 'Given menetapkan konteks/prasyarat, When menjalankan aksi pengguna/sistem, dan Then memverifikasi keluaran yang diharapkan.'
+            ],
+            [
+                'q' => 'Saat melakukan API Testing untuk endpoint `POST /api/login` menggunakan password yang salah, status code HTTP dan perilaku paling tepat yang harus divalidasi adalah:',
+                'options' => [
+                    '200 OK dengan data user kosong',
+                    '401 Unauthorized dengan pesan error jelas tanpa membocorkan apakah email terdaftar atau tidak',
+                    '500 Internal Server Error',
+                    '404 Not Found'
+                ],
+                'ans' => 1,
+                'exp' => 'Kegagalan autentikasi harus mengembalikan 401 Unauthorized, bukan 200 OK atau crash 500.'
+            ],
+            [
+                'q' => 'Mengapa penggunaan Page Object Model (POM) dan locator semantik seperti `getByRole()` di Playwright sangat dianjurkan dibanding XPath panjang yang rapuh?',
+                'options' => [
+                    'Agar file tes menjadi lebih besar dan sulit dibaca',
+                    'Memisahkan definisi elemen UI dari alur skenario tes sehingga perubahan struktur DOM cukup diperbaiki di satu tempat dan selaras dengan aksesibilitas',
+                    'Karena Playwright tidak mendukung selector CSS sama sekali',
+                    'Untuk melewati validasi keamanan CSRF di server'
+                ],
+                'ans' => 1,
+                'exp' => 'POM memusatkan locator halaman dan getByRole memastikan selector tahan terhadap perubahan kelas CSS sekaligus memverifikasi aksesibilitas.'
+            ],
+            [
+                'q' => 'Dalam Performance Testing menggunakan k6 atau JMeter, perbedaan utama antara Load Test dan Spike Test adalah:',
+                'options' => [
+                    'Load Test menguji lalu lintas normal hingga puncak terprediksi, sedangkan Spike Test menguji lonjakan trafik ekstrem yang datang tiba-tiba dalam waktu singkat',
+                    'Load Test hanya untuk database lokal, Spike Test hanya untuk HTML statis',
+                    'Spike Test tidak mengukur waktu respons p95',
+                    'Tidak ada perbedaan, keduanya sinonim'
+                ],
+                'ans' => 0,
+                'exp' => 'Load Test mengevaluasi perilaku stabil pada beban target, sedangkan Spike Test menguji ketahanan auto-scaling saat lonjakan mendadak (seperti flash sale).'
+            ],
+            [
+                'q' => 'Seorang QA menemukan bahwa dengan mengubah parameter URL `/api/orders/105` menjadi `/api/orders/106` saat login sebagai user lain, data pesanan pelanggan lain tetap terbuka. Kerentanan OWASP apakah ini?',
+                'options' => [
+                    'Cross-Site Scripting (XSS)',
+                    'Broken Object Level Authorization (BOLA / IDOR)',
+                    'Buffer Overflow',
+                    'CSS Injection'
+                ],
+                'ans' => 1,
+                'exp' => 'Akses objek milik pengguna lain dengan memanipulasi ID tanpa pengecekan otorisasi kepemilikan server disebut IDOR / Broken Object Level Authorization (OWASP API1 / A01).'
+            ]
+        ]
+    ],
+
     // =========================================================================
     // 2. JALUR SPESIALISASI KARIR UTAMA (CAREER TRACKS - 25 SOAL KOMPREHENSIF)
     // =========================================================================

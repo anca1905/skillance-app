@@ -30,6 +30,7 @@ $courseMeta = [
     'vue'     => ['name' => 'Vue.js 3', 'mode' => 'web', 'ext' => 'html', 'file' => 'index.html', 'icon' => 'fa-brands fa-vuejs', 'color' => '#4fc08d', 'right_title' => 'Hasil Tampilan Browser'],
     'jquery'  => ['name' => 'jQuery & DOM', 'mode' => 'web', 'ext' => 'html', 'file' => 'index.html', 'icon' => 'fa-solid fa-code', 'color' => '#0769ad', 'right_title' => 'Hasil Tampilan Browser'],
     'uiux'    => ['name' => 'UI/UX Design', 'mode' => 'web', 'ext' => 'html', 'file' => 'prototype.html', 'icon' => 'fa-solid fa-pen-ruler', 'color' => '#9333ea', 'right_title' => 'Preview Prototipe Desain'],
+    'qa'      => ['name' => 'QA & Testing Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'qa-lab.html', 'icon' => 'fa-solid fa-vial-circle-check', 'color' => '#0d9488', 'right_title' => 'Simulator Praktikum QA'],
 ];
 
 $meta = $courseMeta[$currentCourse] ?? $courseMeta['html'];
