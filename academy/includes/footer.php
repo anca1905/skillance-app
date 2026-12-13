@@ -39,6 +39,12 @@
                     <li><a href="learn.php?c=flutter" class="text-decoration-none text-secondary"><i class="fa-brands fa-flutter text-info me-1"></i> Mobile App Flutter & Dart</a></li>
                     <li><a href="learn.php?c=uiux" class="text-decoration-none text-secondary"><i class="fa-brands fa-figma text-danger me-1"></i> Desain UI/UX & Prototipe</a></li>
                     <li><a href="learn.php?c=qa" class="text-decoration-none text-secondary"><i class="fa-solid fa-vial-circle-check text-success me-1"></i> QA & Software Testing</a></li>
+                    <li><a href="learn.php?c=git" class="text-decoration-none text-secondary"><i class="fa-brands fa-git-alt text-warning me-1"></i> Git, GitHub &amp; Kolaborasi Tim</a></li>
+                    <li><a href="learn.php?c=laravel" class="text-decoration-none text-secondary"><i class="fa-brands fa-laravel text-danger me-1"></i> Laravel 11, REST API &amp; Express</a></li>
+                    <li><a href="learn.php?c=devops" class="text-decoration-none text-secondary"><i class="fa-solid fa-server text-info me-1"></i> DevOps, Docker &amp; VPS Nginx</a></li>
+                    <li><a href="learn.php?c=data_analytics" class="text-decoration-none text-secondary"><i class="fa-solid fa-chart-line text-success me-1"></i> Data Analytics, Excel &amp; BI</a></li>
+                    <li><a href="learn.php?c=ai_engineering" class="text-decoration-none text-secondary"><i class="fa-solid fa-robot text-primary me-1"></i> AI Engineering, RAG &amp; Otomasi</a></li>
+                    <li><a href="learn.php?c=cybersecurity" class="text-decoration-none text-secondary"><i class="fa-solid fa-shield-halved text-danger me-1"></i> Cybersecurity &amp; Secure Coding</a></li>
                     <li><a href="roadmap.php" class="text-decoration-none text-primary fw-semibold"><i class="fa-solid fa-compass me-1"></i> Jelajahi Seluruh Roadmap &raquo;</a></li>
                 </ul>
             </div>
@@ -53,6 +59,7 @@
                     <li><a href="projects.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-laptop-code text-warning me-1"></i> E-Book & Kit Proyek</a></li>
                     <li><a href="bootcamp.php" class="text-decoration-none text-navy fw-semibold"><i class="fa-solid fa-fire text-danger me-1"></i> Online Bootcamp (Dicoding Style)</a></li>
                     <li><a href="partner.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-building-columns text-primary me-1"></i> Kemitraan Kampus / BEM</a></li>
+                    <li><a href="company-assessment.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-building-user text-success me-1"></i> Tes Kandidat Perusahaan (HRD)</a></li>
                     <li><a href="my-learning.php" class="text-decoration-none text-secondary"><i class="fa-solid fa-chart-line text-success me-1"></i> Dasbor & Leaderboard</a></li>
                 </ul>
             </div>

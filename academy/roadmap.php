@@ -10,7 +10,7 @@ $avatarUrl = $_SESSION['user_photo'] ?? ('https://ui-avatars.com/api/?name=' . u
 $isLoggedIn = !empty($userId);
 
 // Get initial active path from query string or default to 'frontend'
-$validPaths = ['frontend', 'backend', 'fullstack', 'python', 'java', 'cpp', 'mobile', 'uiux', 'qa'];
+$validPaths = ['frontend', 'backend', 'fullstack', 'python', 'java', 'cpp', 'mobile', 'uiux', 'qa', 'git', 'laravel', 'devops', 'data_analytics', 'ai_engineering', 'cybersecurity'];
 $activePath = $_GET['path'] ?? 'frontend';
 if (!in_array($activePath, $validPaths)) {
     $activePath = 'frontend';
@@ -589,6 +589,48 @@ $seoBreadcrumbs = [
                 <div class="text-start">
                     <div class="fw-bold" style="font-size: 0.95rem;">QA &amp; Test Engineer</div>
                     <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Manual, API, Playwright</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'git') ? 'active' : '' ?>" onclick="switchPath('git')">
+                <i class="fa-brands fa-git-alt fs-5 path-icon text-warning"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">Git &amp; GitHub</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Branch, Conflict, PR</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'laravel') ? 'active' : '' ?>" onclick="switchPath('laravel')">
+                <i class="fa-brands fa-laravel fs-5 path-icon text-danger"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">Laravel &amp; Express API</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">MVC, Sanctum, REST API</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'devops') ? 'active' : '' ?>" onclick="switchPath('devops')">
+                <i class="fa-solid fa-server fs-5 path-icon text-info"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">DevOps &amp; VPS</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Linux, Docker, Nginx SSL</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'data_analytics') ? 'active' : '' ?>" onclick="switchPath('data_analytics')">
+                <i class="fa-solid fa-chart-line fs-5 path-icon text-success"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">Data Analytics &amp; BI</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">Excel, SQL, Pandas, Looker</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'ai_engineering') ? 'active' : '' ?>" onclick="switchPath('ai_engineering')">
+                <i class="fa-solid fa-robot fs-5 path-icon text-primary"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">AI Engineering</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">LLM API, RAG, Agents</small>
+                </div>
+            </button>
+            <button class="path-tab-btn <?= ($activePath === 'cybersecurity') ? 'active' : '' ?>" onclick="switchPath('cybersecurity')">
+                <i class="fa-solid fa-shield-halved fs-5 path-icon text-danger"></i>
+                <div class="text-start">
+                    <div class="fw-bold" style="font-size: 0.95rem;">Cybersecurity OWASP</div>
+                    <small class="d-none d-md-block opacity-75" style="font-size: 0.75rem;">SQLi, XSS, Auth, Hardening</small>
                 </div>
             </button>
         </div>
@@ -2237,6 +2279,70 @@ $seoBreadcrumbs = [
             </div>
         </section>
 
+        <?php
+        $extraRoadmaps = [
+            'git' => [
+                ['badge' => 'Tahap 1: Dasar & Staging', 'title' => 'Konfigurasi Git, Add & Commit Rapi', 'desc' => 'Memahami 3 area Git (Working Dir, Staging, Repo) dan penulisan pesan commit konvensional.', 'skill' => 'rm_git_1', 'items' => 'git init, git status, git add, git commit & git diff', 'url' => 'learn.php?c=git&p=git_staging_commit'],
+                ['badge' => 'Tahap 2: Branch & Conflict', 'title' => 'Branching, Merge Conflict & Revert/Stash', 'desc' => 'Bekerja aman paralel dengan feature branch, menyelesaikan marker <<<<<<< ======= >>>>>>>, dan rollback aman.', 'skill' => 'rm_git_2', 'items' => 'git switch -c, resolusi conflict, git stash & git revert', 'url' => 'learn.php?c=git&p=git_merge_conflict'],
+                ['badge' => 'Tahap 3: Kolaborasi Tim', 'title' => 'GitHub Pull Request, .gitignore & CI Actions', 'desc' => 'Melakukan Code Review PR, menjaga rahasia .env tetap terproteksi, dan otomasi workflow GitHub Actions.', 'skill' => 'rm_git_3', 'items' => 'Pull Request, Branch Protection, .gitignore & CI workflows', 'url' => 'learn.php?c=git&p=git_pull_request', 'exam' => 'exam.php?track=git'],
+            ],
+            'laravel' => [
+                ['badge' => 'Tahap 1: MVC & Eloquent', 'title' => 'Routing, Blade Security & Migration Eloquent', 'desc' => 'Membangun skema tabel berversi, relasi hasMany/belongsTo, dan query anti N+1.', 'skill' => 'rm_lrv_1', 'items' => 'MVC Laravel 11, Blade {{ }}, Migration & Eager Loading', 'url' => 'learn.php?c=laravel&p=laravel_migration_eloquent'],
+                ['badge' => 'Tahap 2: API & Auth', 'title' => 'Validation, RBAC Middleware & Sanctum REST API', 'desc' => 'Mengamankan rute berdasarkan role user dan membentuk JSON API Resource siap mobile/SPA.', 'skill' => 'rm_lrv_2', 'items' => 'Form Validation 422, Middleware Role, Sanctum Token & Resource', 'url' => 'learn.php?c=laravel&p=laravel_rest_api_sanctum'],
+                ['badge' => 'Tahap 3: Produksi & Node.js', 'title' => 'Cache Redis, Queue, Feature Test & Express.js', 'desc' => 'Optimasi kecepatan API, uji otomatis `php artisan test`, serta pembanding backend Express.js.', 'skill' => 'rm_lrv_3', 'items' => 'Cache::remember, Queue Job, RefreshDatabase & Express Middleware', 'url' => 'learn.php?c=laravel&p=laravel_vs_express_deploy', 'exam' => 'exam.php?track=laravel'],
+            ],
+            'devops' => [
+                ['badge' => 'Tahap 1: Linux & SSH', 'title' => 'Terminal Linux CLI, Permission chmod & SSH Key', 'desc' => 'Mengelola server Ubuntu VPS, kepemilikan user `www`, dan login SSH bebas brute-force.', 'skill' => 'rm_dvo_1', 'items' => 'df -h, free -m, tail -f, chmod 755/600 & SSH Keys', 'url' => 'learn.php?c=devops&p=devops_permissions_ssh'],
+                ['badge' => 'Tahap 2: Nginx & Docker', 'title' => 'Nginx Reverse Proxy, SSL HTTPS & Docker Compose', 'desc' => 'Menghubungkan domain dengan Certbot Let\'s Encrypt serta menjalankan stack multi-container.', 'skill' => 'rm_dvo_2', 'items' => 'nginx -t, Certbot SSL, Dockerfile & Docker Compose Volumes', 'url' => 'learn.php?c=devops&p=devops_dockerfile_compose'],
+                ['badge' => 'Tahap 3: Otomasi & Ops', 'title' => 'CI/CD Pipeline, UFW Firewall & Backup 3-2-1', 'desc' => 'Menjadwalkan backup database otomatis, memantau CPU/log, dan checklist go-live produksi.', 'skill' => 'rm_dvo_3', 'items' => 'GitHub Actions Secrets, UFW, Logrotate & Restore Testing', 'url' => 'learn.php?c=devops&p=devops_deploy_checklist', 'exam' => 'exam.php?track=devops'],
+            ],
+            'data_analytics' => [
+                ['badge' => 'Tahap 1: Excel & Cleaning', 'title' => 'Rumus Bisnis Excel (SUMIFS, XLOOKUP, Pivot) & Cleaning', 'desc' => 'Mengolah data penjualan & keuangan kantor dengan rumus otomatis bebas error `#N/A`.', 'skill' => 'rm_da_1', 'items' => 'SUMIFS, COUNTIFS, XLOOKUP, PivotTable & TRIM Cleaning', 'url' => 'learn.php?c=data_analytics&p=da_excel_pivot_lookup'],
+                ['badge' => 'Tahap 2: SQL & Pandas', 'title' => 'SQL Analytics (CASE WHEN, Window Function) & Pandas', 'desc' => 'Segmentasi pelanggan, ranking Top-N, analisis cohort, serta eksplorasi Python Pandas.', 'skill' => 'rm_da_2', 'items' => 'CASE WHEN, ROW_NUMBER() OVER, Pandas DataFrame & Median/IQR', 'url' => 'learn.php?c=data_analytics&p=da_sql_kpi_cohort'],
+                ['badge' => 'Tahap 3: BI Dashboard', 'title' => 'Visualisasi Data, Looker Studio / Power BI & Storytelling', 'desc' => 'Menyusun dashboard KPI eksekutif dan rekomendasi bisnis berbasis RFM & Conversion Funnel.', 'skill' => 'rm_da_3', 'items' => 'Scorecard KPI, Looker Studio/DAX, Data Storytelling & RFM', 'url' => 'learn.php?c=data_analytics&p=da_capstone_dashboard', 'exam' => 'exam.php?track=data_analytics'],
+            ],
+            'ai_engineering' => [
+                ['badge' => 'Tahap 1: LLM & Prompting', 'title' => 'Token, Temperature, Few-Shot & JSON Structured Output', 'desc' => 'Mengendalikan respons model Gemini/GPT menjadi format JSON valid siap pakai di aplikasi.', 'skill' => 'rm_ai_1', 'items' => 'Token Mechanics, Temperature, Chain-of-Thought & JSON Schema', 'url' => 'learn.php?c=ai_engineering&p=ai_structured_output'],
+                ['badge' => 'Tahap 2: Backend & RAG', 'title' => 'API Proxy Aman, Embeddings & RAG Anti-Halusinasi', 'desc' => 'Membangun chatbot berbasis dokumen PDF/SOP memakai Semantic Search & Chunk Overlap.', 'skill' => 'rm_ai_2', 'items' => 'Server-side API Key, SSE Streaming, Vector Search & Chunking', 'url' => 'learn.php?c=ai_engineering&p=ai_rag_architecture'],
+                ['badge' => 'Tahap 3: Agents & Safety', 'title' => 'Function Calling, Workflow Otomasi & AI Cost Guardrails', 'desc' => 'Menghubungkan AI ke database aman, mencegah Prompt Injection, dan menekan biaya token via caching.', 'skill' => 'rm_ai_3', 'items' => 'Tool Use aman, Prompt Injection Defense, Model Routing & Cache', 'url' => 'learn.php?c=ai_engineering&p=ai_cost_latency', 'exam' => 'exam.php?track=ai_engineering'],
+            ],
+            'cybersecurity' => [
+                ['badge' => 'Tahap 1: OWASP & SQLi', 'title' => 'CIA Triad, OWASP Top 10 & SQL Injection Prevention', 'desc' => 'Menutup celah injeksi database mutlak memakai Prepared Statements dan Whitelist dinamis.', 'skill' => 'rm_sec_1', 'items' => 'Defense-in-Depth, OWASP A01-A03, PDO Prepared & Whitelist', 'url' => 'learn.php?c=cybersecurity&p=sec_sql_injection'],
+                ['badge' => 'Tahap 2: Auth & Access', 'title' => 'XSS Escaping, Anti-CSRF, IDOR & Session Hardening', 'desc' => 'Melindungi sesi login (`HttpOnly`, `session_regenerate_id`), menutup IDOR, dan hashing Bcrypt/Argon2.', 'skill' => 'rm_sec_2', 'items' => 'htmlspecialchars, hash_equals CSRF, RBAC Server-Side & password_hash', 'url' => 'learn.php?c=cybersecurity&p=sec_idor_access_control'],
+                ['badge' => 'Tahap 3: Hardening & Audit', 'title' => 'Upload Aman Anti-Webshell, Security Headers & Secrets', 'desc' => 'Memblokir akses `.env`/`.git` di Nginx, validasi MIME upload, CSP/HSTS, dan respons insiden.', 'skill' => 'rm_sec_3', 'items' => 'finfo MIME Upload, SSRF Guard, HSTS/CSP & Key Rotation', 'url' => 'learn.php?c=cybersecurity&p=sec_incident_hardening', 'exam' => 'exam.php?track=cybersecurity'],
+            ],
+        ];
+        foreach ($extraRoadmaps as $rKey => $rStages): ?>
+        <section id="path-<?= $rKey ?>" class="roadmap-path-section" style="<?= ($activePath === $rKey) ? '' : 'display:none;' ?>">
+            <div class="timeline-container">
+                <?php foreach ($rStages as $sIdx => $st): ?>
+                    <div class="timeline-step">
+                        <div class="timeline-node"><?= ($sIdx + 1) ?></div>
+                        <div class="step-card">
+                            <span class="step-badge bg-primary-subtle text-primary-emphasis mb-2 d-inline-block"><?= htmlspecialchars($st['badge']) ?></span>
+                            <h4 class="fw-bold text-navy mb-2"><?= htmlspecialchars($st['title']) ?></h4>
+                            <p class="text-muted small mb-3"><?= htmlspecialchars($st['desc']) ?></p>
+                            <label class="skill-item">
+                                <input type="checkbox" class="skill-checkbox" data-skill="<?= htmlspecialchars($st['skill']) ?>">
+                                <span><?= htmlspecialchars($st['items']) ?></span>
+                            </label>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a href="<?= htmlspecialchars($st['url']) ?>" class="btn btn-sm btn-outline-navy rounded-pill fw-semibold" style="border-color: #0d2e5c; color: #0d2e5c; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-graduation-cap me-1 text-warning"></i> Pelajari Modul &raquo;
+                                </a>
+                                <?php if (!empty($st['exam'])): ?>
+                                    <a href="<?= htmlspecialchars($st['exam']) ?>" class="btn btn-sm btn-warning rounded-pill fw-bold text-navy" style="font-size: 0.8rem;">
+                                        <i class="fa-solid fa-award me-1"></i> Ambil Ujian Sertifikasi &raquo;
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php endforeach; ?>
+
     </main>
 
     <?php include __DIR__ . '/includes/footer.php'; ?>
@@ -2279,6 +2385,30 @@ $seoBreadcrumbs = [
             qa: {
                 title: "Jalur QA & Software Test Engineer",
                 desc: "Menjaga kualitas perangkat lunak dari Manual Testing ISTQB, API Postman, Playwright E2E hingga CI/CD Quality Gates."
+            },
+            git: {
+                title: "Jalur Git, GitHub & Kolaborasi Tim",
+                desc: "Menguasai version control, branching, penyelesaian merge conflict, dan alur Pull Request profesional."
+            },
+            laravel: {
+                title: "Jalur Laravel 11, REST API & Express.js",
+                desc: "Membangun aplikasi web & API modern dengan arsitektur MVC, Eloquent ORM, Sanctum, Queue, dan Express.js."
+            },
+            devops: {
+                title: "Jalur DevOps Dasar, Linux, Docker & VPS Nginx",
+                desc: "Mengelola server Linux Ubuntu, Reverse Proxy Nginx + SSL HTTPS, Docker Compose, CI/CD, dan keamanan VPS."
+            },
+            data_analytics: {
+                title: "Jalur Data Analytics & Business Intelligence",
+                desc: "Mengubah data mentah bisnis menjadi wawasan lewat Excel lanjutan, SQL Analytics, Python Pandas, dan dashboard BI."
+            },
+            ai_engineering: {
+                title: "Jalur AI Engineering & Otomasi Workflow LLM",
+                desc: "Merancang prompt terstruktur JSON, integrasi API Gemini/OpenAI aman, arsitektur RAG, dan Tool Calling."
+            },
+            cybersecurity: {
+                title: "Jalur Cybersecurity Dasar & Secure Coding (OWASP)",
+                desc: "Mengamankan autentikasi, SQL/XSS/CSRF, IDOR, upload file, serta server hardening berstandar OWASP."
             }
         };
 

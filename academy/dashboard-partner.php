@@ -412,6 +412,53 @@ $seoBreadcrumbs = [
                 </div>
             </div>
 
+            <!-- B2B PAKET KUOTA & BATCH VOUCHER KEMITRAAN -->
+            <div class="partner-table-card mb-4 p-4 bg-white">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 border-bottom pb-3">
+                    <div>
+                        <span class="badge bg-warning text-navy fw-bold rounded-pill px-2 py-1 mb-1">
+                            <i class="fa-solid fa-ticket me-1"></i> Lisensi B2B Per Angkatan / Semester
+                        </span>
+                        <h5 class="fw-bold text-navy font-heading mb-0">Kuota Kursi &amp; Batch Voucher Institusi</h5>
+                        <small class="text-muted">Tarif kemitraan mulai Rp 25.000/mahasiswa &bull; Otomatis mencatat kelulusan &amp; nilai ujian SKPI.</small>
+                    </div>
+                    <button type="button" class="btn btn-warning text-navy fw-bold rounded-pill px-3 py-2 shadow-sm" style="background-color:#fca311;" data-bs-toggle="modal" data-bs-target="#modalOrderBatch">
+                        <i class="fa-solid fa-plus me-1"></i> Tambah / Pesan Kuota Batch
+                    </button>
+                </div>
+
+                <div class="row g-3" id="partnerVoucherGrid">
+                    <div class="col-12 text-center text-muted small py-3">Memuat daftar batch voucher kemitraan...</div>
+                </div>
+
+                <!-- Rekap Otomatis dari Ujian Berbasis Voucher -->
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <h6 class="fw-bold text-navy mb-0"><i class="fa-solid fa-database text-success me-1"></i> Rekap Kelulusan Ujian Real-Time via Batch Voucher</h6>
+                        <button type="button" onclick="exportPartnerRedemptionsCsv()" class="btn btn-sm btn-outline-success rounded-pill fw-semibold px-3">
+                            <i class="fa-solid fa-file-csv me-1"></i> Export Rekap Nilai (CSV)
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.83rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Kode Batch</th>
+                                    <th>Nama Mahasiswa</th>
+                                    <th>Materi Ujian</th>
+                                    <th class="text-center">Nilai</th>
+                                    <th>No. Sertifikat</th>
+                                    <th>Waktu Lulus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="liveRedemptionBody">
+                                <tr><td colspan="6" class="text-center text-muted py-3">Memuat log kelulusan otomatis...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- TABLE OF STUDENTS -->
             <div class="partner-table-card mb-5">
                 <div class="p-3 p-md-4 border-bottom bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -431,6 +478,9 @@ $seoBreadcrumbs = [
                             <option value="LULUS">Lulus (Tersertifikasi)</option>
                             <option value="PROSES_BELAJAR">Proses Belajar</option>
                         </select>
+                        <button type="button" onclick="exportCohortCsv()" class="btn btn-sm btn-outline-navy fw-semibold rounded-pill px-3">
+                            <i class="fa-solid fa-download me-1"></i> CSV
+                        </button>
                     </div>
                 </div>
 
@@ -628,10 +678,174 @@ $seoBreadcrumbs = [
 
     </main>
 
+    <!-- MODAL ORDER PAKET KUOTA B2B -->
+    <div class="modal fade" id="modalOrderBatch" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-navy text-white" style="background:#0d2e5c;">
+                    <h5 class="modal-title fw-bold font-heading"><i class="fa-solid fa-building-columns text-warning me-2"></i>Pesan Kuota Lisensi Angkatan B2B</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-navy">Nama Institusi / Fakultas / UKM / SMK</label>
+                        <input type="text" id="b2bInstName" class="form-control" value="<?= htmlspecialchars($partner['organization'] . ' / ' . $partner['faculty']) ?>">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-navy">Pilih Paket Kuota Kursi</label>
+                        <select id="b2bTierSelect" class="form-select">
+                            <option value="ukm_30">Paket UKM / Kelas: 30 Kursi (Rp 35.000/mhs = Rp 1.050.000)</option>
+                            <option value="prodi_50" selected>Paket Prodi / Semester: 50 Kursi (Rp 30.000/mhs = Rp 1.500.000)</option>
+                            <option value="fakultas_100">Paket Fakultas / SMK: 100 Kursi (Rp 25.000/mhs = Rp 2.500.000)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-navy">Batasan Materi (Opsional)</label>
+                        <select id="b2bTracks" class="form-select">
+                            <option value="all">Semua Materi Academy (Web, Mobile, QA, Laravel, Data, AI)</option>
+                            <option value="html,css,javascript,php,sql">Jalur Fundamental Web &amp; Database</option>
+                            <option value="qa,git,cybersecurity">Jalur QA Engineering, Git &amp; Security</option>
+                            <option value="data_analytics,python,sql">Jalur Data Analytics &amp; SQL</option>
+                        </select>
+                    </div>
+                    <div id="b2bResultBox" class="alert alert-light border small mb-3" style="display:none;"></div>
+                    <button type="button" onclick="createPartnerBatchOrder()" class="btn btn-warning w-100 fw-bold text-navy rounded-pill py-2" style="background:#fca311;">
+                        <i class="fa-solid fa-bolt me-1"></i> Terbitkan Kode Batch Voucher &amp; Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <?php include __DIR__ . '/includes/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const PARTNER_SLUG = <?= json_encode($partnerSlug) ?>;
+        let _liveRedemptionsCache = [];
+
+        async function loadPartnerVouchers() {
+            const grid = document.getElementById('partnerVoucherGrid');
+            const rBody = document.getElementById('liveRedemptionBody');
+            if (!grid) return;
+
+            try {
+                const res = await fetch('api/partner_vouchers.php?action=list&partner=' + encodeURIComponent(PARTNER_SLUG));
+                const data = await res.json();
+                const vouchers = data.vouchers || [];
+                _liveRedemptionsCache = data.redemptions || [];
+
+                if (vouchers.length === 0) {
+                    grid.innerHTML = '<div class="col-12 small text-muted">Belum ada batch voucher terdaftar.</div>';
+                } else {
+                    grid.innerHTML = vouchers.map(v => {
+                        const pct = v.seat_quota > 0 ? Math.min(100, Math.round((v.used_count / v.seat_quota) * 100)) : 0;
+                        const activeCls = v.status === 'active' ? 'bg-success' : 'bg-warning text-dark';
+                        return `
+                            <div class="col-md-4">
+                                <div class="border rounded-3 p-3 h-100 bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="badge bg-navy text-white font-monospace px-2 py-1" style="background:#0d2e5c;">${v.voucher_code}</span>
+                                        <span class="badge ${activeCls} rounded-pill small">${v.status === 'active' ? 'AKTIF' : 'MENUNGGU BAYAR'}</span>
+                                    </div>
+                                    <div class="fw-bold text-navy small mb-1">${v.package_name}</div>
+                                    <div class="text-muted mb-2" style="font-size:0.75rem;">Tarif: Rp ${Number(v.price_per_seat).toLocaleString('id-ID')}/mhs &bull; Exp: ${v.expires_at || '-'}</div>
+                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                        <span>Kuota Terpakai</span>
+                                        <span>${v.used_count} / ${v.seat_quota} Kursi</span>
+                                    </div>
+                                    <div class="progress mb-2" style="height:6px;">
+                                        <div class="progress-bar bg-success" style="width:${pct}%"></div>
+                                    </div>
+                                    <button type="button" onclick="navigator.clipboard.writeText('${v.voucher_code}').then(()=>alert('Kode voucher '+ '${v.voucher_code}' +' disalin!'))" class="btn btn-sm btn-outline-navy w-100 rounded-pill py-1" style="font-size:0.75rem;">
+                                        <i class="fa-solid fa-copy me-1"></i> Salin Kode Voucher
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (rBody) {
+                    if (_liveRedemptionsCache.length === 0) {
+                        rBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Belum ada klaim ujian baru di database live. Mahasiswa yang lulus memakai kode batch otomatis muncul di sini.</td></tr>';
+                    } else {
+                        rBody.innerHTML = _liveRedemptionsCache.map(r => `
+                            <tr>
+                                <td><span class="badge bg-navy-subtle text-navy font-monospace">${r.voucher_code}</span></td>
+                                <td class="fw-semibold text-navy">${r.student_name}</td>
+                                <td>${r.track_title}</td>
+                                <td class="text-center fw-bold text-success">${r.exam_score} (${r.grade})</td>
+                                <td class="font-monospace">${r.certificate_no || '-'}</td>
+                                <td class="text-muted">${r.redeemed_at}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                grid.innerHTML = '<div class="col-12 small text-muted">Data batch voucher tersedia saat database MySQL aktif.</div>';
+            }
+        }
+
+        async function createPartnerBatchOrder() {
+            const inst = document.getElementById('b2bInstName').value.trim();
+            const tier = document.getElementById('b2bTierSelect').value;
+            const tracks = document.getElementById('b2bTracks').value;
+            const box = document.getElementById('b2bResultBox');
+
+            const res = await fetch('api/partner_vouchers.php?action=create_batch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ partner_slug: PARTNER_SLUG, institution_name: inst, tier, allowed_tracks: tracks })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                const d = data.data;
+                box.style.display = 'block';
+                box.innerHTML = `
+                    <div class="fw-bold text-success mb-1">Batch Voucher B2B Dibuat!</div>
+                    <div>Kode Voucher: <strong class="font-monospace">${d.voucher_code}</strong> (${d.seat_quota} Kursi)</div>
+                    <div>No. Invoice: <strong>${d.invoice_no}</strong> &bull; Total: <strong>Rp ${Number(d.total_nominal).toLocaleString('id-ID')}</strong></div>
+                    <div class="mt-2">
+                        <a href="https://wa.me/6282291700778?text=${encodeURIComponent('Halo Admin Skillance, kami memesan Paket Kuota Kampus B2B:\\nInstitusi: ' + inst + '\\nVoucher: ' + d.voucher_code + '\\nInvoice: ' + d.invoice_no + '\\nTotal: Rp ' + Number(d.total_nominal).toLocaleString('id-ID'))}" target="_blank" class="btn btn-sm btn-success rounded-pill fw-bold">
+                            <i class="fa-brands fa-whatsapp me-1"></i> Konfirmasi Aktivasi ke Admin
+                        </a>
+                    </div>
+                `;
+                loadPartnerVouchers();
+            } else {
+                alert(data.message || 'Gagal membuat batch voucher.');
+            }
+        }
+
+        function exportPartnerRedemptionsCsv() {
+            const rows = [['Kode Voucher', 'Nama Mahasiswa', 'Materi Ujian', 'Nilai', 'Grade', 'Nomor Sertifikat', 'Waktu']];
+            _liveRedemptionsCache.forEach(r => rows.push([r.voucher_code, r.student_name, r.track_title, r.exam_score, r.grade, r.certificate_no, r.redeemed_at]));
+            const csv = rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'rekap-kelulusan-voucher-' + PARTNER_SLUG + '.csv';
+            a.click();
+        }
+
+        function exportCohortCsv() {
+            const table = document.getElementById('studentTable');
+            if (!table) return;
+            const rows = [];
+            table.querySelectorAll('tr').forEach(tr => {
+                if (tr.style.display === 'none') return;
+                const cols = [];
+                tr.querySelectorAll('th,td').forEach(td => cols.push('"' + td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"'));
+                rows.push(cols.join(','));
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'rekap-mahasiswa-skpi-' + PARTNER_SLUG + '.csv';
+            a.click();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPartnerVouchers);
+
         function filterStudentTable() {
             const search = document.getElementById('searchTableInput').value.toLowerCase();
             const status = document.getElementById('statusFilter').value;

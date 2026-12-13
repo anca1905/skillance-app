@@ -17,7 +17,26 @@ $trackTotalModules = [
     'backend_api'   => 4,
     'mobile_flutter'=> 4,
     'uiux_design'   => 4,
-    'qa_engineering'=> 3
+    'qa_engineering'=> 4,
+    'git'           => 12,
+    'laravel'       => 12,
+    'devops'        => 12,
+    'data_analytics'=> 12,
+    'ai_engineering'=> 12,
+    'cybersecurity' => 12,
+    'qa'            => 18,
+    'html'          => 90,
+    'css'           => 125,
+    'javascript'    => 49,
+    'php'           => 117,
+    'sql'           => 82,
+    'jquery'        => 46,
+    'python'        => 166,
+    'java'          => 118,
+    'cpp'           => 80,
+    'vue'           => 56,
+    'flutter'       => 29,
+    'uiux'          => 18
 ];
 
 $method = $_SERVER['REQUEST_METHOD'];
@@ -125,7 +144,13 @@ if ($method === 'POST') {
             'backend_api'   => 'Backend & API Engineer',
             'mobile_flutter'=> 'Flutter Mobile Developer',
             'uiux_design'   => 'Product UI/UX Designer',
-            'qa_engineering'=> 'QA & Quality Engineer'
+            'qa_engineering'=> 'QA & Quality Engineer',
+            'git'           => 'Git & GitHub Collaborator',
+            'laravel'       => 'Laravel & REST API Developer',
+            'devops'        => 'DevOps & Cloud VPS Specialist',
+            'data_analytics'=> 'Data Analytics & BI Specialist',
+            'ai_engineering'=> 'AI Engineering Practitioner',
+            'cybersecurity' => 'Cybersecurity Secure Coder'
         ];
         $badgeTitle = $badgeNames[$trackId] ?? 'Skillance Certified Graduate';
 

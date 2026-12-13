@@ -37,7 +37,48 @@ if ($conn && $conn instanceof mysqli && !$conn->connect_error) {
     ");
 }
 
+function resolveKitDownloadUrl($invoiceNo, $productId, $fallbackUrl) {
+    $known = ['sidesa', 'pos-kasir', 'sarpras-kampus', 'ecommerce-payment', 'qa-automation-kit', 'laravel-api-starter'];
+    if (in_array($productId, $known, true)) {
+        return 'download_kit.php?invoice=' . urlencode($invoiceNo);
+    }
+    return $fallbackUrl ?: 'download_kit.php?invoice=' . urlencode($invoiceNo);
+}
+
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'check');
+
+// ACTION 0: List Verified Orders for Logged-In User (Auto-Download Portal)
+if ($action === 'my_orders') {
+    if (session_status() === PHP_SESSION_NONE) @session_start();
+    $uName = trim($_SESSION['user_name'] ?? '');
+    $uEmail = trim($_SESSION['user_email'] ?? '');
+    $uId = (int)($_SESSION['user_id'] ?? 0);
+    $orders = [];
+
+    if ($uId > 0 && $conn && $conn instanceof mysqli && !$conn->connect_error) {
+        $stmt = $conn->prepare("
+            SELECT invoice_no, product_id, product_title, nominal, status, download_url, verified_at, created_at
+            FROM academy_orders
+            WHERE (buyer_name != '' AND LOWER(TRIM(buyer_name)) = LOWER(TRIM(?)))
+               OR (? != '' AND buyer_name = ?)
+            ORDER BY id DESC LIMIT 20
+        ");
+        if ($stmt) {
+            $stmt->bind_param('sss', $uName, $uEmail, $uEmail);
+            $stmt->execute();
+            $res = $stmt->get_result();
+            while ($r = $res->fetch_assoc()) {
+                if ($r['status'] === 'verified') {
+                    $r['download_url'] = resolveKitDownloadUrl($r['invoice_no'], $r['product_id'], $r['download_url']);
+                }
+                $orders[] = $r;
+            }
+            $stmt->close();
+        }
+    }
+    echo json_encode(['status' => 'success', 'orders' => $orders]);
+    exit;
+}
 
 // ACTION 1: Check Invoice Status
 if ($action === 'check') {
@@ -53,14 +94,16 @@ if ($action === 'check') {
         $res = $conn->query("SELECT * FROM academy_orders WHERE invoice_no = '$invSafe' LIMIT 1");
         if ($res && $row = $res->fetch_assoc()) {
             if ($row['status'] === 'verified') {
+                $autoDl = resolveKitDownloadUrl($row['invoice_no'], $row['product_id'], $row['download_url']);
                 echo json_encode([
                     'status' => 'verified',
                     'message' => 'Pembayaran Anda telah diverifikasi oleh Admin!',
                     'data' => [
                         'invoice_no' => $row['invoice_no'],
+                        'product_id' => $row['product_id'],
                         'product_title' => $row['product_title'],
                         'status' => 'verified',
-                        'download_url' => $row['download_url'],
+                        'download_url' => $autoDl,
                         'verified_at' => $row['verified_at']
                     ]
                 ]);
@@ -105,7 +148,7 @@ if ($action === 'register') {
     $price = intval($input['nominal'] ?? 79000);
     $name  = trim($input['buyer_name'] ?? 'Pelanggan Skillance');
     $wa    = trim($input['buyer_whatsapp'] ?? '');
-    $dl    = trim($input['download_url'] ?? 'downloads/sidesa-bundle-master.zip');
+    $dl    = trim($input['download_url'] ?? resolveKitDownloadUrl($inv ?: 'INV', $pid, 'downloads/sidesa-bundle-master.zip'));
 
     if (empty($inv)) {
         $inv = 'INV-2026-' . rand(1000, 9999);

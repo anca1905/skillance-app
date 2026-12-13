@@ -31,6 +31,12 @@ $courseMeta = [
     'jquery'  => ['name' => 'jQuery & DOM', 'mode' => 'web', 'ext' => 'html', 'file' => 'index.html', 'icon' => 'fa-solid fa-code', 'color' => '#0769ad', 'right_title' => 'Hasil Tampilan Browser'],
     'uiux'    => ['name' => 'UI/UX Design', 'mode' => 'web', 'ext' => 'html', 'file' => 'prototype.html', 'icon' => 'fa-solid fa-pen-ruler', 'color' => '#9333ea', 'right_title' => 'Preview Prototipe Desain'],
     'qa'      => ['name' => 'QA & Testing Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'qa-lab.html', 'icon' => 'fa-solid fa-vial-circle-check', 'color' => '#0d9488', 'right_title' => 'Simulator Praktikum QA'],
+    'git'     => ['name' => 'Git & GitHub Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'git-lab.html', 'icon' => 'fa-brands fa-git-alt', 'color' => '#f97316', 'right_title' => 'Simulator Alur & Conflict Git'],
+    'laravel' => ['name' => 'Laravel & REST API Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'laravel-lab.html', 'icon' => 'fa-brands fa-laravel', 'color' => '#ef4444', 'right_title' => 'Simulator Route & Eloquent'],
+    'devops'  => ['name' => 'DevOps & VPS Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'devops-lab.html', 'icon' => 'fa-solid fa-server', 'color' => '#0284c7', 'right_title' => 'Simulator Terminal & Nginx'],
+    'data_analytics' => ['name' => 'Data Analytics & BI Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'analytics-lab.html', 'icon' => 'fa-solid fa-chart-line', 'color' => '#16a34a', 'right_title' => 'Simulator Formula & KPI BI'],
+    'ai_engineering' => ['name' => 'AI Engineering & RAG Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'ai-lab.html', 'icon' => 'fa-solid fa-robot', 'color' => '#7c3aed', 'right_title' => 'Simulator Prompt & RAG LLM'],
+    'cybersecurity'  => ['name' => 'Cybersecurity OWASP Lab', 'mode' => 'web', 'ext' => 'html', 'file' => 'security-lab.html', 'icon' => 'fa-solid fa-shield-halved', 'color' => '#b91c1c', 'right_title' => 'Simulator SQLi & XSS Defense'],
 ];
 
 $meta = $courseMeta[$currentCourse] ?? $courseMeta['html'];
@@ -403,10 +409,291 @@ int main() {
             if (view === 'split') document.getElementById('tabBtnSplit')?.classList.add('active');
         }
 
-        function runCode(fromButton = false) {
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function loadExternalScript(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[src="${src}"]`);
+                if (existing) {
+                    if (existing.dataset.loaded === '1') return resolve();
+                    existing.addEventListener('load', () => resolve());
+                    existing.addEventListener('error', reject);
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+                s.onerror = () => reject(new Error('Gagal memuat runtime dari CDN: ' + src));
+                document.head.appendChild(s);
+            });
+        }
+
+        let _pyodideInstancePromise = null;
+        async function getPyodideRuntime() {
+            if (_pyodideInstancePromise) return _pyodideInstancePromise;
+            _pyodideInstancePromise = (async () => {
+                await loadExternalScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+                const py = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+                await py.runPythonAsync(`
+import sys, io, builtins
+def _skillance_input(prompt_text=""):
+    import js
+    res = js.window.prompt(str(prompt_text) if prompt_text else "Masukkan input Python:")
+    return "" if res is None else str(res)
+builtins.input = _skillance_input
+`);
+                return py;
+            })();
+            return _pyodideInstancePromise;
+        }
+
+        let _sqlEnginePromise = null;
+        let _sqlDbInstance = null;
+        const SEED_SQL_SCHEMA = `
+            CREATE TABLE Categories (CategoryID INTEGER PRIMARY KEY, CategoryName TEXT, Description TEXT);
+            INSERT INTO Categories VALUES
+              (1, 'Kursus Koding', 'Kelas pemrograman web & mobile'),
+              (2, 'Sertifikasi SKPI', 'Ujian kompetensi berstandar industri'),
+              (3, 'Project Kit', 'Source code dan modul praktikum');
+
+            CREATE TABLE Customers (CustomerID INTEGER PRIMARY KEY, CustomerName TEXT, ContactName TEXT, City TEXT, Country TEXT, Status TEXT);
+            INSERT INTO Customers VALUES
+              (101, 'Ahmad Fauzi', 'Ahmad', 'Makassar', 'Indonesia', 'Aktif'),
+              (102, 'Siti Nurhaliza', 'Siti', 'Kuala Lumpur', 'Malaysia', 'Aktif'),
+              (103, 'Budi Santoso', 'Budi', 'Surabaya', 'Indonesia', 'Aktif'),
+              (104, 'Chen Wei', 'Wei', 'Singapore', 'Singapore', 'Aktif'),
+              (105, 'Rina Kartika', 'Rina', 'Kendari', 'Indonesia', 'Alumni');
+
+            CREATE TABLE Users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, role TEXT, city TEXT);
+            INSERT INTO Users VALUES
+              (1, 'Arsyad Ramsi', 'arsyad@skillance.cloud', 'admin', 'Kolaka'),
+              (2, 'Nadia Putri', 'nadia@mahasiswa.ac.id', 'mahasiswa', 'Makassar'),
+              (3, 'Dimas Pratama', 'dimas@gmail.com', 'umum', 'Bandung'),
+              (4, 'Lestari Dewi', 'lestari@kampus.ac.id', 'mahasiswa', 'Surabaya');
+
+            CREATE TABLE Products (ProductID INTEGER PRIMARY KEY, ProductName TEXT, CategoryID INTEGER, Price INTEGER, Stock INTEGER);
+            INSERT INTO Products VALUES
+              (1, 'Paket Sertifikasi QA & Testing', 2, 19000, 999),
+              (2, 'Paket Sertifikasi Fullstack', 2, 35000, 999),
+              (3, 'SIDESA Project Kit Laravel', 3, 79000, 50),
+              (4, 'POS Kasir Thermal Starter', 3, 69000, 40),
+              (5, 'Bootcamp Flutter Offline-First', 1, 149000, 25);
+
+            CREATE TABLE Orders (OrderID INTEGER PRIMARY KEY, CustomerID INTEGER, ProductID INTEGER, Quantity INTEGER, TotalAmount INTEGER, OrderDate TEXT, Status TEXT);
+            INSERT INTO Orders VALUES
+              (1001, 101, 1, 1, 19000, '2026-12-01', 'paid'),
+              (1002, 103, 3, 1, 79000, '2026-12-03', 'paid'),
+              (1003, 102, 2, 2, 70000, '2026-12-05', 'paid'),
+              (1004, 104, 4, 1, 69000, '2026-12-07', 'pending'),
+              (1005, 105, 5, 1, 149000, '2026-12-10', 'paid');
+        `;
+
+        async function getSqlDatabase(forceReset = false) {
+            if (!_sqlEnginePromise) {
+                _sqlEnginePromise = (async () => {
+                    await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+                    return await initSqlJs({
+                        locateFile: file => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + file
+                    });
+                })();
+            }
+            const SQL = await _sqlEnginePromise;
+            if (!_sqlDbInstance || forceReset) {
+                if (_sqlDbInstance) _sqlDbInstance.close();
+                _sqlDbInstance = new SQL.Database();
+                _sqlDbInstance.run(SEED_SQL_SCHEMA);
+            }
+            return _sqlDbInstance;
+        }
+
+        window.resetSqlDatabase = async function() {
+            await getSqlDatabase(true);
+            runCode(false);
+        };
+
+        function buildTerminalHtml(termTitle, commandLine, terminalOutput, execMs, isError = false, note = '') {
+            const outColor = isError ? '#f87171' : '#4ade80';
+            const statusText = isError
+                ? `[Process exited with status 1 in ${execMs}s]`
+                : `[Status: Process exited with status 0 in ${execMs}s${note ? ' | ' + note : ''}]`;
+            return `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; font-family: 'Fira Code', monospace; line-height: 1.6; }
+        .term-header { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #334155; font-size: 12px; color: #94a3b8; }
+        .dot { width: 11px; height: 11px; border-radius: 50%; }
+        .prompt { color: #38bdf8; font-weight: bold; font-size: 13px; margin-bottom: 8px; }
+        .out { color: ${outColor}; font-size: 13.5px; white-space: pre-wrap; margin-top: 4px; word-break: break-word; }
+        .success-bar { color: #94a3b8; font-size: 11px; margin-top: 20px; border-top: 1px dashed #334155; padding-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="term-header">
+        <span class="dot" style="background:#ef4444"></span>
+        <span class="dot" style="background:#eab308"></span>
+        <span class="dot" style="background:#22c55e"></span>
+        <span style="margin-left: 8px;">${escapeHtml(termTitle)}</span>
+    </div>
+    <div class="prompt">&gt; ${escapeHtml(commandLine)}</div>
+    <div class="out">${escapeHtml(terminalOutput)}</div>
+    <div class="success-bar">${escapeHtml(statusText)}</div>
+</body>
+</html>`;
+        }
+
+        function buildSqlOutputHtml(results, changesCount, execMs, errorMsg = '') {
+            let bodyContent = '';
+            if (errorMsg) {
+                bodyContent = `<div class="status-badge status-err"><span>✗ SQL Error: ${escapeHtml(errorMsg)}</span></div>`;
+            } else {
+                const totalRowsReturned = results.reduce((acc, r) => acc + (r.values ? r.values.length : 0), 0);
+                bodyContent += `<div class="status-badge">
+                    <span>✓ Kueri SQL nyata dieksekusi di SQLite WASM (${results.length > 0 ? 'Baris tampil: ' + totalRowsReturned : 'Baris terpengaruh: ' + changesCount} | Waktu: ${execMs}s)</span>
+                    <button class="reset-db-btn" onclick="parent.resetSqlDatabase()">↻ Reset DB</button>
+                </div>`;
+                bodyContent += `<div class="schema-hint">Tabel tersedia: <code>Customers</code>, <code>Users</code>, <code>Products</code>, <code>Categories</code>, <code>Orders</code></div>`;
+
+                if (results.length === 0) {
+                    bodyContent += `<div class="empty-ok">Perintah DML/DDL berhasil dijalankan (<code>${changesCount}</code> perubahan tercatat pada database memori sesi ini). Coba jalankan <code>SELECT * FROM ...</code> untuk melihat hasilnya!</div>`;
+                } else {
+                    results.forEach((resSet, idx) => {
+                        if (results.length > 1) {
+                            bodyContent += `<div class="res-label">Hasil Query #${idx + 1} (${resSet.values.length} baris)</div>`;
+                        }
+                        bodyContent += '<table><thead><tr>' + resSet.columns.map(c => `<th>${escapeHtml(c)}</th>`).join('') + '</tr></thead><tbody>';
+                        if (resSet.values.length === 0) {
+                            bodyContent += `<tr><td colspan="${resSet.columns.length}" style="text-align:center;color:#64748b;">(0 baris cocok dengan kriteria kueri)</td></tr>`;
+                        } else {
+                            resSet.values.forEach(row => {
+                                bodyContent += '<tr>' + row.map(cell => {
+                                    if (cell === null) return '<td><span class="null-pill">NULL</span></td>';
+                                    return `<td>${escapeHtml(cell)}</td>`;
+                                }).join('') + '</tr>';
+                            });
+                        }
+                        bodyContent += '</tbody></table>';
+                    });
+                }
+            }
+
+            return `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+        .status-badge { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .status-err { background: #fee2e2; color: #991b1b; }
+        .reset-db-btn { border: 1px solid #16a34a; background: #fff; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+        .reset-db-btn:hover { background: #16a34a; color: #fff; }
+        .schema-hint { font-size: 12px; color: #475569; margin-bottom: 12px; background: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .schema-hint code { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; color: #0d2e5c; font-weight: 600; }
+        .empty-ok { background: #fff; border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; font-size: 13px; color: #334155; }
+        .res-label { font-size: 12px; font-weight: 700; color: #0d2e5c; margin: 12px 0 6px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); font-size: 13px; margin-bottom: 14px; }
+        th { background: #00758f; color: white; padding: 10px 12px; text-align: left; font-weight: 600; }
+        td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover td { background: #f1f5f9; }
+        .null-pill { background: #e2e8f0; color: #475569; font-size: 11px; padding: 1px 6px; border-radius: 4px; font-style: italic; }
+    </style>
+</head>
+<body>${bodyContent}</body>
+</html>`;
+        }
+
+        async function runCode(fromButton = false) {
             const rawCode = document.getElementById('codeEditor').value;
             const iframe = document.getElementById('codePreview');
             const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+            const writeFrame = (html) => {
+                doc.open();
+                doc.write(html);
+                doc.close();
+                if (fromButton && window.innerWidth <= 768 && currentMobileView === 'editor') {
+                    switchMobileView('preview');
+                }
+            };
+
+            if (COURSE_MODE === 'python') {
+                writeFrame(buildTerminalHtml(
+                    'python 3.12 WebAssembly (Pyodide Engine)',
+                    'python main.py',
+                    '⏳ Menginisialisasi / menjalankan Python WebAssembly runtime...',
+                    '0.000'
+                ));
+                const t0 = performance.now();
+                try {
+                    const py = await getPyodideRuntime();
+                    py.globals.set('_user_py_code', rawCode);
+                    const resultJson = await py.runPythonAsync(`
+import sys, io, traceback, json
+_cap_out = io.StringIO()
+_cap_err = io.StringIO()
+_old_out, _old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = _cap_out, _cap_err
+_has_err = False
+try:
+    exec(compile(_user_py_code, "main.py", "exec"), {"__name__": "__main__"})
+except Exception:
+    _has_err = True
+    traceback.print_exc()
+finally:
+    sys.stdout, sys.stderr = _old_out, _old_err
+json.dumps({"out": _cap_out.getvalue(), "err": _cap_err.getvalue(), "has_err": _has_err})
+`);
+                    const parsed = JSON.parse(resultJson);
+                    const elapsed = ((performance.now() - t0) / 1000).toFixed(3);
+                    const combined = (parsed.out + (parsed.err ? (parsed.out ? '\n' : '') + parsed.err : '')).trim() || '(Program selesai tanpa output stdout)';
+                    writeFrame(buildTerminalHtml(
+                        'python 3.12 WebAssembly (Pyodide Engine)',
+                        'python main.py',
+                        combined,
+                        elapsed,
+                        parsed.has_err,
+                        'Real Python WASM'
+                    ));
+                } catch (err) {
+                    const elapsed = ((performance.now() - t0) / 1000).toFixed(3);
+                    writeFrame(buildTerminalHtml(
+                        'python 3.12 WebAssembly (Pyodide Engine)',
+                        'python main.py',
+                        'Gagal memuat atau menjalankan Pyodide: ' + (err.message || err),
+                        elapsed,
+                        true
+                    ));
+                }
+                return;
+            }
+
+            if (COURSE_MODE === 'sql') {
+                writeFrame(buildSqlOutputHtml([], 0, '0.000', '') .replace('Kueri SQL nyata dieksekusi di SQLite WASM', 'Menyiapkan SQLite WebAssembly Database Engine...'));
+                const t0 = performance.now();
+                try {
+                    const db = await getSqlDatabase(false);
+                    let normalizedSql = rawCode
+                        .replace(/^\s*SHOW\s+TABLES\s*;?/gim, "SELECT name AS Tabel_Tersedia FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';")
+                        .replace(/^\s*(?:DESCRIBE|DESC)\s+([a-zA-Z0-9_]+)\s*;?/gim, "PRAGMA table_info($1);")
+                        .replace(/\bAUTO_INCREMENT\b/gi, "");
+                    const results = db.exec(normalizedSql);
+                    const changes = db.getRowsModified();
+                    const elapsed = ((performance.now() - t0) / 1000).toFixed(3);
+                    writeFrame(buildSqlOutputHtml(results, changes, elapsed));
+                } catch (err) {
+                    const elapsed = ((performance.now() - t0) / 1000).toFixed(3);
+                    writeFrame(buildSqlOutputHtml([], 0, elapsed, err.message || String(err)));
+                }
+                return;
+            }
 
             let htmlToRender = '';
 
@@ -549,30 +836,13 @@ int main() {
     </div>
 </body>
 </html>`;
-            } else if (COURSE_MODE === 'python' || COURSE_MODE === 'cpp' || COURSE_MODE === 'java') {
+            } else if (COURSE_MODE === 'cpp' || COURSE_MODE === 'java') {
                 // Render Linux/Mac Terminal Window
-                let termTitle = 'bash - python 3.12 (Skillance Cloud)';
-                let commandLine = 'python main.py';
+                let termTitle = 'bash - GCC 13.2 C++20 (Skillance Cloud)';
+                let commandLine = 'g++ -std=c++20 -O3 main.cpp -o app && ./app';
                 let terminalOutput = '';
 
-                if (COURSE_MODE === 'python') {
-                    termTitle = 'bash - python 3.12 (Skillance Cloud)';
-                    commandLine = 'python main.py';
-                    // extract print statements
-                    const prints = rawCode.match(/print\((.*?)\)/g);
-                    if (prints && prints.length > 0) {
-                        terminalOutput = prints.map(p => {
-                            let inner = p.replace(/^print\(/, '').replace(/\)$/, '').trim();
-                            // strip quotes if literal string
-                            if ((inner.startsWith("'") && inner.endsWith("'")) || (inner.startsWith('"') && inner.endsWith('"'))) {
-                                return inner.slice(1, -1);
-                            }
-                            return inner;
-                        }).join('\n');
-                    } else {
-                        terminalOutput = 'Program selesai dieksekusi dengan kode keluar 0.';
-                    }
-                } else if (COURSE_MODE === 'cpp') {
+                if (COURSE_MODE === 'cpp') {
                     termTitle = 'bash - GCC 13.2 C++20 (Skillance Cloud)';
                     commandLine = 'g++ -std=c++20 -O3 main.cpp -o app && ./app';
                     const couts = rawCode.match(/std::cout\s*<<\s*(.*?);/g);
@@ -600,159 +870,13 @@ int main() {
                     }
                 }
 
-                htmlToRender = `<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            margin: 0;
-            padding: 16px;
-            background: #0f172a;
-            color: #f8fafc;
-            font-family: 'Fira Code', monospace;
-            line-height: 1.6;
-        }
-        .term-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid #334155;
-            font-size: 12px;
-            color: #94a3b8;
-        }
-        .dot { width: 11px; height: 11px; border-radius: 50%; }
-        .prompt { color: #38bdf8; font-weight: bold; font-size: 13px; margin-bottom: 8px; }
-        .out { color: #4ade80; font-size: 14px; white-space: pre-wrap; margin-top: 4px; }
-        .success-bar { color: #64748b; font-size: 11px; margin-top: 20px; border-top: 1px dashed #334155; padding-top: 8px; }
-    </style>
-</head>
-<body>
-    <div class="term-header">
-        <span class="dot" style="background:#ef4444"></span>
-        <span class="dot" style="background:#eab308"></span>
-        <span class="dot" style="background:#22c55e"></span>
-        <span style="margin-left: 8px;">${termTitle}</span>
-    </div>
-    <div class="prompt">&gt; ${commandLine}</div>
-    <div class="out">${terminalOutput}</div>
-    <div class="success-bar">
-        [Status: Process exited with status 0 in 0.042s]
-    </div>
-</body>
-</html>`;
-            } else if (COURSE_MODE === 'sql') {
-                // Render SQL Result Table Grid
-                htmlToRender = `<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            margin: 0;
-            padding: 16px;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f8fafc;
-            color: #0f172a;
-        }
-        .status-badge {
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            font-size: 13px;
-        }
-        th {
-            background: #00758f;
-            color: white;
-            padding: 10px 14px;
-            text-align: left;
-            font-weight: 600;
-        }
-        td {
-            padding: 10px 14px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        tr:hover td {
-            background: #f1f5f9;
-        }
-    </style>
-</head>
-<body>
-    <div class="status-badge">
-        <span>✓ Kueri SQL berhasil dieksekusi (Records ditemukan: 4 | Waktu: 0.002s)</span>
-    </div>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>NamaLengkap</th>
-                <th>Kota</th>
-                <th>Negara</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>101</td>
-                <td>Ahmad Fauzi</td>
-                <td>Makassar</td>
-                <td>Indonesia</td>
-                <td><span style="color:#16a34a; font-weight:bold;">Aktif</span></td>
-            </tr>
-            <tr>
-                <td>102</td>
-                <td>Siti Nurhaliza</td>
-                <td>Kuala Lumpur</td>
-                <td>Malaysia</td>
-                <td><span style="color:#16a34a; font-weight:bold;">Aktif</span></td>
-            </tr>
-            <tr>
-                <td>103</td>
-                <td>Budi Santoso</td>
-                <td>Surabaya</td>
-                <td>Indonesia</td>
-                <td><span style="color:#16a34a; font-weight:bold;">Aktif</span></td>
-            </tr>
-            <tr>
-                <td>104</td>
-                <td>Chen Wei</td>
-                <td>Singapore</td>
-                <td>Singapore</td>
-                <td><span style="color:#16a34a; font-weight:bold;">Aktif</span></td>
-            </tr>
-        </tbody>
-    </table>
-</body>
-</html>`;
+                htmlToRender = buildTerminalHtml(termTitle, commandLine, terminalOutput, '0.042');
             } else {
-                // Web mode (HTML, CSS, JS, Vue, jQuery, PHP)
+                // Web mode (HTML, CSS, JS, Vue, jQuery, PHP, UIUX, QA)
                 htmlToRender = rawCode;
             }
 
-            doc.open();
-            doc.write(htmlToRender);
-            doc.close();
-
-            if (fromButton && window.innerWidth <= 768 && currentMobileView === 'editor') {
-                switchMobileView('preview');
-            }
+            writeFrame(htmlToRender);
         }
 
         // Keyboard Shortcut: Ctrl + Enter / Cmd + Enter to Run
@@ -851,22 +975,22 @@ int main() {
                 suggestions.push('Coba ubah teks pada widget <code>Text(...)</code> atau warna AppBar, lalu klik <strong>Jalankan</strong> untuk merasakan simulasi Hot Reload.');
                 suggestions.push('Eksplorasi penambahan widget baru seperti <code>ElevatedButton</code> atau <code>Icon</code>.');
             } else if (COURSE_MODE === 'python') {
-                badges.push('<span class="badge bg-primary-subtle text-primary fw-bold border"><i class="fa-brands fa-python me-1"></i> Python 3.12 Engine</span>');
-                badges.push('<span class="badge bg-warning-subtle text-dark fw-bold border"><i class="fa-solid fa-terminal me-1"></i> PEP 8 Standard</span>');
+                badges.push('<span class="badge bg-primary-subtle text-primary fw-bold border"><i class="fa-brands fa-python me-1"></i> Pyodide Python 3.12 WASM</span>');
+                badges.push('<span class="badge bg-warning-subtle text-dark fw-bold border"><i class="fa-solid fa-terminal me-1"></i> Eksekusi Nyata di Browser</span>');
 
-                breakdownHtml += '<div><strong>1. Sintaks Bersih & Indentasi:</strong> Python menggunakan blok indentasi spasi tanpa tanda kurung kurawal.</div>';
-                breakdownHtml += '<div><strong>2. Eksekusi Script:</strong> Program dieksekusi baris per baris oleh Python interpreter di terminal.</div>';
+                breakdownHtml += '<div><strong>1. Eksekusi Real WebAssembly:</strong> Skrip dijalankan oleh CPython interpreter asli di dalam browser (mendukung loop, fungsi, list, class & exception).</div>';
+                breakdownHtml += '<div><strong>2. Sintaks Bersih & PEP 8:</strong> Blok kode diatur menggunakan indentasi 4 spasi tanpa tanda kurung kurawal.</div>';
 
-                suggestions.push('Coba modifikasi parameter di fungsi <code>print(...)</code> atau buat variabel baru di atasnya.');
-                suggestions.push('Gunakan perulangan <code>for i in range(5):</code> untuk melihat output berulang di konsol.');
+                suggestions.push('Coba buat fungsi nyata dengan <code>def hitung(n):</code> atau list comprehension <code>[x*x for x in range(5)]</code> lalu klik <strong>Jalankan</strong>.');
+                suggestions.push('Uji penanganan error dengan memancing error lalu lihat traceback Python aslinya.');
             } else if (COURSE_MODE === 'sql') {
-                badges.push('<span class="badge bg-info-subtle text-info fw-bold border"><i class="fa-solid fa-database me-1"></i> ANSI SQL Standard</span>');
-                badges.push('<span class="badge bg-primary-subtle text-primary fw-bold border"><i class="fa-solid fa-server me-1"></i> MySQL 8.0 Engine</span>');
+                badges.push('<span class="badge bg-info-subtle text-info fw-bold border"><i class="fa-solid fa-database me-1"></i> sql.js (SQLite WASM)</span>');
+                badges.push('<span class="badge bg-primary-subtle text-primary fw-bold border"><i class="fa-solid fa-table me-1"></i> Sample DB Real</span>');
 
-                breakdownHtml += '<div><strong>1. Klausa Perintah Kueri:</strong> Memilih atribut tabel database relasional secara terstruktur.</div>';
-                breakdownHtml += '<div><strong>2. Kecepatan & Optimasi:</strong> Database mengolah kueri dalam hitungan milidetik dan mengembalikan tabel hasil.</div>';
+                breakdownHtml += '<div><strong>1. Database In-Memory Nyata:</strong> Query dijalankan langsung pada database SQLite dengan tabel <code>Customers</code>, <code>Users</code>, <code>Products</code>, <code>Categories</code>, dan <code>Orders</code>.</div>';
+                breakdownHtml += '<div><strong>2. Dukungan CRUD & JOIN:</strong> Mendukung <code>SELECT</code>, <code>WHERE</code>, <code>JOIN</code>, <code>GROUP BY</code>, <code>INSERT</code>, <code>UPDATE</code>, dan tombol Reset DB.</div>';
 
-                suggestions.push('Coba tambahkan klausa <code>WHERE</code> atau <code>ORDER BY</code> pada kueri untuk memfilter hasil record.');
+                suggestions.push('Coba jalankan <code>SELECT c.CustomerName, SUM(o.TotalAmount) AS Total FROM Customers c JOIN Orders o ON c.CustomerID = o.CustomerID GROUP BY c.CustomerID;</code>.');
             } else if (COURSE_MODE === 'cpp' || COURSE_MODE === 'java') {
                 badges.push('<span class="badge bg-danger-subtle text-danger fw-bold border"><i class="fa-solid fa-gears me-1"></i> ' + COURSE_NAME + '</span>');
                 badges.push('<span class="badge bg-secondary-subtle text-dark fw-bold border"><i class="fa-solid fa-microchip me-1"></i> Kompilasi Mesin Native</span>');

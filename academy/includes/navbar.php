@@ -335,6 +335,12 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
                                 <span>Dashboard Fakultas & UKM</span>
                             </a>
                         </li>
+                        <li>
+                            <a class="dropdown-item py-2 d-flex align-items-center gap-2" href="company-assessment.php">
+                                <i class="fa-solid fa-building-user text-success" style="width: 20px;"></i>
+                                <span>Pre-Hiring Assessment (HRD)</span>
+                            </a>
+                        </li>
                         <li><hr class="dropdown-divider my-1"></li>
                         <li>
                             <a class="dropdown-item py-2 d-flex align-items-center gap-2 <?= $activeNav === 'glossary' ? 'active fw-bold text-navy' : '' ?>" href="glossary.php">
@@ -403,6 +409,12 @@ $showSubnav = $showSubnav ?? in_array($activeNav, ['home', 'learn', 'roadmap']);
         <a href="learn.php?c=flutter" class="course-nav-item <?= ($currentCourse === 'flutter') ? 'active' : '' ?>"><i class="fa-solid fa-mobile-screen-button me-1 text-info"></i> FLUTTER</a>
         <a href="learn.php?c=uiux" class="course-nav-item <?= ($currentCourse === 'uiux') ? 'active' : '' ?>"><i class="fa-solid fa-bezier-curve me-1 text-warning"></i> UI/UX</a>
         <a href="learn.php?c=qa" class="course-nav-item <?= ($currentCourse === 'qa') ? 'active' : '' ?>"><i class="fa-solid fa-vial-circle-check me-1 text-success"></i> QA &amp; Testing</a>
+        <a href="learn.php?c=git" class="course-nav-item <?= ($currentCourse === 'git') ? 'active' : '' ?>"><i class="fa-brands fa-git-alt me-1 text-warning"></i> GIT &amp; GITHUB</a>
+        <a href="learn.php?c=laravel" class="course-nav-item <?= ($currentCourse === 'laravel') ? 'active' : '' ?>"><i class="fa-brands fa-laravel me-1 text-danger"></i> LARAVEL &amp; API</a>
+        <a href="learn.php?c=devops" class="course-nav-item <?= ($currentCourse === 'devops') ? 'active' : '' ?>"><i class="fa-solid fa-server me-1 text-info"></i> DEVOPS</a>
+        <a href="learn.php?c=data_analytics" class="course-nav-item <?= ($currentCourse === 'data_analytics') ? 'active' : '' ?>"><i class="fa-solid fa-chart-line me-1 text-success"></i> DATA ANALYTICS</a>
+        <a href="learn.php?c=ai_engineering" class="course-nav-item <?= ($currentCourse === 'ai_engineering') ? 'active' : '' ?>"><i class="fa-solid fa-robot me-1 text-info"></i> AI ENGINEERING</a>
+        <a href="learn.php?c=cybersecurity" class="course-nav-item <?= ($currentCourse === 'cybersecurity') ? 'active' : '' ?>"><i class="fa-solid fa-shield-halved me-1 text-danger"></i> SECURITY</a>
     </div>
 </div>
 <?php endif; ?>

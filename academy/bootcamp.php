@@ -246,6 +246,66 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
         </section>
 
         <!-- ============================================== -->
+        <!-- 2B. MODEL PEMBELAJARAN HYBRID (GRATIS VS PRO MENTORING) -->
+        <!-- ============================================== -->
+        <section class="mb-5">
+            <div class="text-center mb-4 mx-auto" style="max-width: 720px;">
+                <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill mb-2">Model Hybrid Fleksibel</span>
+                <h3 class="fw-bold font-heading text-navy">Belajar Mandiri Gratis, Bayar Hanya Saat Butuh Review &amp; Penyaluran Karir</h3>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <div class="pilar-card p-4 h-100 border-top border-4 border-success">
+                        <span class="badge bg-success mb-2">GRATIS (Rp 0)</span>
+                        <h6 class="fw-bold text-navy">Jalur Belajar Mandiri</h6>
+                        <ul class="small text-muted ps-3 mb-0" style="line-height:1.7;">
+                            <li>Akses 19 kursus interaktif lengkap</li>
+                            <li>Code Lab Python &amp; SQL WASM nyata</li>
+                            <li>Mini-Challenge &amp; Cheat Sheet PDF</li>
+                            <li>Forum tanya jawab komunitas</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="pilar-card p-4 h-100 border-top border-4 border-primary">
+                        <span class="badge bg-primary mb-2">Rp 79.000 / Proyek</span>
+                        <h6 class="fw-bold text-navy">Code Review 1-on-1 Mentor</h6>
+                        <ul class="small text-muted ps-3 mb-0" style="line-height:1.7;">
+                            <li>Audit baris kode repo GitHub Anda</li>
+                            <li>Cek arsitektur DB, Clean Code &amp; N+1</li>
+                            <li>Audit keamanan dasar OWASP Top 10</li>
+                            <li>Catatan revisi prioritas 1×24 jam</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="pilar-card p-4 h-100 border-top border-4 border-warning">
+                        <span class="badge bg-warning text-dark mb-2">Rp 99.000 / Sesi</span>
+                        <h6 class="fw-bold text-navy">Review CV/GitHub &amp; Mock Interview</h6>
+                        <ul class="small text-muted ps-3 mb-0" style="line-height:1.7;">
+                            <li>Bedah CV ATS-friendly &amp; README GitHub</li>
+                            <li>Simulasi interview teknis HR &amp; User 45m</li>
+                            <li>Feedback skor &amp; perbaikan jawaban</li>
+                            <li>Siap melamar kerja IT / QA / Dev</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="pilar-card p-4 h-100 border-top border-4 border-danger">
+                        <span class="badge bg-danger mb-2">Rp 149.000 / Track</span>
+                        <h6 class="fw-bold text-navy">Career &amp; Project Placement</h6>
+                        <ul class="small text-muted ps-3 mb-0" style="line-height:1.7;">
+                            <li>Semua fasilitas Code Review + Mock Interview</li>
+                            <li>Masuk Talent Pool mitra rekrutmen</li>
+                            <li>Prioritas penyaluran proyek freelance</li>
+                            <li>Rekomendasi langsung dari Lead Engineer</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
         <!-- 3. PILIHAN JALUR KELAS BOOTCAMP -->
         <!-- ============================================== -->
         <section id="pilihan-kelas" class="mb-5 pt-3">
@@ -559,7 +619,16 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
                                 <small class="text-muted">Jika ada catatan revisi, Anda diberikan kesempatan memperbaiki. Jika memenuhi standar, Anda langsung dinyatakan <strong>Lulus</strong>!</small>
                             </div>
                         </div>
-                    </div>
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            <div class="p-3 rounded-3 bg-white border shadow-xs">
+                                <label class="form-label small fw-bold text-navy mb-2"><i class="fa-solid fa-magnifying-glass text-primary me-1"></i> Lacak Status &amp; Catatan Reviewer</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" id="trackSubInput" class="form-control font-monospace text-uppercase" placeholder="Masukkan Kode (cth: SUB-2026-1234)">
+                                    <button type="button" onclick="trackBootcampSubmission()" class="btn btn-navy text-white fw-bold px-3" style="background:#0d2e5c;">Cek</button>
+                                </div>
+                                <div id="trackSubResult" class="mt-2 small"></div>
+                            </div>
+                        </div>
                 </div>
 
                 <!-- FORM SUBMISSION -->
@@ -600,8 +669,20 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
                                         <option value="Mobile App Developer: Flutter 3 & Dart Multiplatform">Mobile App Developer: Flutter 3 & Dart Multiplatform</option>
                                         <option value="Frontend Web Engineer: Modern JavaScript, DOM & UI/UX">Frontend Web Engineer: Modern JavaScript, DOM & UI/UX</option>
                                         <option value="Backend Specialist & Cloud Server Architecture">Backend Specialist & Cloud Server Architecture</option>
+                                        <option value="QA & Automation Testing Engineer (Playwright & API)">QA & Automation Testing Engineer (Playwright & API)</option>
+                                        <option value="Data Analytics & AI Engineering Track">Data Analytics & AI Engineering Track</option>
                                     </select>
                                 </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-navy">Pilih Paket Layanan Review &amp; Mentoring (Model Hybrid) <span class="text-danger">*</span></label>
+                                <select name="service_tier" id="subServiceTier" class="form-select rounded-3" required>
+                                    <option value="free_self">Gratis — Submit Portofolio Mandiri (Antrean Umum - Rp 0)</option>
+                                    <option value="code_review_pro">Berbayar — Code Review 1-on-1 Mentor &amp; Audit Keamanan (Rp 79.000)</option>
+                                    <option value="cv_mock_interview">Berbayar — Review CV ATS, Audit GitHub &amp; Mock Interview (Rp 99.000)</option>
+                                    <option value="career_placement">Berbayar — Career &amp; Project Placement Track Lengkap (Rp 149.000)</option>
+                                </select>
                             </div>
 
                             <div class="mb-3">
@@ -727,6 +808,7 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
             email: document.getElementById('subEmail').value,
             whatsapp: document.getElementById('subWa').value,
             kelas: document.getElementById('subKelas').value,
+            service_tier: document.getElementById('subServiceTier').value,
             judul: document.getElementById('subJudul').value,
             github: document.getElementById('subGithub').value,
             demo: document.getElementById('subDemo').value,
@@ -756,11 +838,12 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
                             </div>
                         </div>
                         <p class="small text-muted mb-3" style="line-height: 1.7;">
-                            Tugas Anda pada kelas <strong>${d.kelas_bootcamp}</strong> telah berhasil masuk antrean review. Tim Software Engineer akan menguji kode Anda dalam 1x24 jam kerja. Hasil evaluasi dan sertifikat akan dikonfirmasi via WhatsApp/Email.
+                            Tugas Anda pada kelas <strong>${d.kelas_bootcamp}</strong> (${d.service_label || 'Review'}) telah berhasil masuk sistem.
+                            ${d.nominal > 0 ? `<br><span class="text-danger fw-bold">No. Invoice Layanan: ${d.invoice_no} (Total Rp ${Number(d.nominal).toLocaleString('id-ID')})</span> — silakan konfirmasi pembayaran via WhatsApp agar sesi mentoring 1-on-1 dijadwalkan.` : 'Hasil evaluasi dan sertifikat akan dikonfirmasi via WhatsApp/Email.'}
                         </p>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="https://wa.me/6282291700778?text=${encodeURIComponent('Halo Admin Skillance, saya baru saja mengumpulkan submission tugas bootcamp dengan Kode: ' + d.submission_code + '. Mohon konfirmasi.')}" target="_blank" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
-                                <i class="fa-brands fa-whatsapp me-1"></i> Konfirmasi ke WA Tim Reviewer
+                            <a href="https://wa.me/6282291700778?text=${encodeURIComponent('Halo Admin Skillance, saya baru mengumpulkan submission bootcamp Kode: ' + d.submission_code + (d.invoice_no ? ' | Invoice: ' + d.invoice_no + ' (Rp ' + Number(d.nominal).toLocaleString('id-ID') + ')' : '') + '. Mohon diproses.')}" target="_blank" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
+                                <i class="fa-brands fa-whatsapp me-1"></i> ${d.nominal > 0 ? 'Konfirmasi Pembayaran & Jadwal Mentor' : 'Konfirmasi ke WA Tim Reviewer'}
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="document.getElementById('bootcampSubmissionForm').reset(); document.getElementById('subAlertContainer').style.display='none';">
                                 Kirim Tugas Lain
@@ -789,6 +872,29 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
                 </div>
             `;
         });
+    }
+
+    function trackBootcampSubmission() {
+        const code = (document.getElementById('trackSubInput')?.value || '').trim();
+        const box = document.getElementById('trackSubResult');
+        if (!code || !box) return;
+        box.innerHTML = '<span class="text-primary">Mencari submission...</span>';
+        fetch('api/submit_bootcamp_task.php?q=' + encodeURIComponent(code))
+            .then(r => r.json())
+            .then(res => {
+                const list = res.data || [];
+                if (list.length === 0) {
+                    box.innerHTML = '<div class="text-danger">Kode submission tidak ditemukan.</div>';
+                    return;
+                }
+                const s = list[0];
+                box.innerHTML = `<div class="p-2 rounded bg-light border">
+                    <div><strong>${s.submission_code}</strong> &bull; <span class="badge bg-info text-dark">${s.status}</span></div>
+                    <div class="text-navy fw-semibold">${s.judul_proyek} (${s.service_tier || 'free'})</div>
+                    <div class="text-muted mt-1">${s.reviewer_notes || '-'}</div>
+                </div>`;
+            })
+            .catch(() => { box.innerHTML = '<span class="text-danger">Gagal memuat status submission.</span>'; });
     }
     </script>
 </body>

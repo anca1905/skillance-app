@@ -175,6 +175,20 @@ foreach ($qaCategories as $catName => $catTopics) {
     }
 }
 
+$extraCourseLoaders = ['git', 'laravel', 'devops', 'data_analytics', 'ai_engineering', 'cybersecurity'];
+$extraCourseData = [];
+foreach ($extraCourseLoaders as $ek) {
+    $raw = require __DIR__ . '/data/' . $ek . '_tutorial.php';
+    $cats = $raw['categories'] ?? [];
+    $flat = [];
+    foreach ($cats as $catTopics) {
+        foreach ($catTopics as $tKey => $tData) {
+            $flat[$tKey] = $tData;
+        }
+    }
+    $extraCourseData[$ek] = ['categories' => $cats, 'topics' => $flat];
+}
+
 $tutorials = [
 
     'html' => [
@@ -397,6 +411,66 @@ $tutorials = [
         'desc' => 'Kuasai fondasi QA ISTQB, Test Design (EP/BVA), Bug Reporting, Unit Test/TDD, API Testing Postman, E2E Playwright, Performance k6, OWASP Security & CI/CD Quality Gates dengan analogi & lab interaktif.',
         'categories' => $qaCategories,
         'topics' => $qaFlattenedTopics
+    ],
+    'git' => [
+        'name' => 'Git, GitHub & Kolaborasi Tim',
+        'short_name' => 'Git & GitHub',
+        'badge' => 'Prioritas Kerja Tim & Bootcamp',
+        'icon' => 'fa-brands fa-git-alt',
+        'color' => '#f97316',
+        'desc' => 'Kuasai version control dari nol: Staging Area, Commit hygiene, Branching, penyelesaian Merge Conflict, Pull Request, Stash, hingga keamanan .gitignore & GitHub Actions.',
+        'categories' => $extraCourseData['git']['categories'],
+        'topics' => $extraCourseData['git']['topics']
+    ],
+    'laravel' => [
+        'name' => 'Laravel 11, REST API & Express.js',
+        'short_name' => 'Laravel & API',
+        'badge' => 'Fullstack Web & Starter Kit',
+        'icon' => 'fa-brands fa-laravel',
+        'color' => '#ef4444',
+        'desc' => 'Bangun web & REST API standar industri memakai Laravel 11 MVC, Eloquent Anti N+1, Sanctum Auth, Queue/Cache, Feature Test serta pembanding Node.js Express.js.',
+        'categories' => $extraCourseData['laravel']['categories'],
+        'topics' => $extraCourseData['laravel']['topics']
+    ],
+    'devops' => [
+        'name' => 'DevOps Dasar: Linux, Docker & VPS Nginx',
+        'short_name' => 'DevOps & VPS',
+        'badge' => 'Deployment & Infrastruktur',
+        'icon' => 'fa-solid fa-server',
+        'color' => '#0284c7',
+        'desc' => 'Kuasai terminal Linux Ubuntu, permission chmod, Nginx Reverse Proxy, SSL Let\'s Encrypt gratis, Docker & Compose, CI/CD, hingga monitoring & backup VPS produksi.',
+        'categories' => $extraCourseData['devops']['categories'],
+        'topics' => $extraCourseData['devops']['topics']
+    ],
+    'data_analytics' => [
+        'name' => 'Data Analytics & Business Intelligence',
+        'short_name' => 'Data Analytics',
+        'badge' => 'Excel, SQL, Pandas & BI',
+        'icon' => 'fa-solid fa-chart-line',
+        'color' => '#16a34a',
+        'desc' => 'Ubah data mentah jadi keputusan bisnis lewat Excel (XLOOKUP, SUMIFS, Pivot), SQL Window Functions, Python Pandas, statistik EDA, dan dashboard Looker/Power BI.',
+        'categories' => $extraCourseData['data_analytics']['categories'],
+        'topics' => $extraCourseData['data_analytics']['topics']
+    ],
+    'ai_engineering' => [
+        'name' => 'AI Engineering & Otomasi Workflow LLM',
+        'short_name' => 'AI Engineering',
+        'badge' => 'LLM API, RAG & Agents',
+        'icon' => 'fa-solid fa-robot',
+        'color' => '#7c3aed',
+        'desc' => 'Pelajari Prompt Engineering terstruktur JSON, integrasi Gemini/OpenAI API aman di backend, Embeddings, RAG anti-halusinasi, Function Calling & optimasi biaya token.',
+        'categories' => $extraCourseData['ai_engineering']['categories'],
+        'topics' => $extraCourseData['ai_engineering']['topics']
+    ],
+    'cybersecurity' => [
+        'name' => 'Cybersecurity Dasar & Secure Coding (OWASP)',
+        'short_name' => 'Cybersecurity',
+        'badge' => 'Pertahanan Web & API',
+        'icon' => 'fa-solid fa-shield-halved',
+        'color' => '#b91c1c',
+        'desc' => 'Lindungi web & API dari ancaman OWASP Top 10: SQL Injection, XSS/CSRF, IDOR, Session Hijacking, hashing Bcrypt/Argon2, keamanan file upload & hardening VPS.',
+        'categories' => $extraCourseData['cybersecurity']['categories'],
+        'topics' => $extraCourseData['cybersecurity']['topics']
     ]
 ];
 

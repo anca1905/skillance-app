@@ -11,7 +11,28 @@ $defaultEmail = $_SESSION['user_email'] ?? '';
 $userId = $_SESSION['user_id'] ?? null;
 
 $action = $_POST['action'] ?? $_GET['action'] ?? 'welcome';
+$assessCode = strtoupper(trim($_POST['assess_code'] ?? $_GET['assess'] ?? ''));
+$activeAssessment = null;
+$isAssessmentMode = false;
+
+if ($assessCode !== '' && $conn && $conn instanceof mysqli && !$conn->connect_error) {
+    $aStmt = @$conn->prepare("SELECT * FROM academy_company_assessments WHERE assess_code = ? LIMIT 1");
+    if ($aStmt) {
+        $aStmt->bind_param('s', $assessCode);
+        $aStmt->execute();
+        $aRow = $aStmt->get_result()->fetch_assoc();
+        $aStmt->close();
+        if ($aRow) {
+            $activeAssessment = $aRow;
+            $isAssessmentMode = true;
+        }
+    }
+}
+
 $trackKey = $_POST['track'] ?? $_GET['track'] ?? 'html';
+if ($isAssessmentMode && !empty($activeAssessment['track_key']) && array_key_exists($activeAssessment['track_key'], $examQuestionsData)) {
+    $trackKey = $activeAssessment['track_key'];
+}
 if (!array_key_exists($trackKey, $examQuestionsData)) {
     $trackKey = 'html';
 }
@@ -88,9 +109,19 @@ if ($action === 'start_exam') {
     $isUnlocked = false;
 
     // =========================================================================
-    // 1. ATURAN JALUR GRATIS (HTML, CSS, JS, PHP): WAJIB LOGIN & UJIAN BEBAS BIAYA
+    // 0. MODE CORPORATE PRE-HIRING ASSESSMENT (?assess=CODE)
     // =========================================================================
-    if ($isCurrentTrackFree) {
+    if ($isAssessmentMode && $activeAssessment) {
+        if ($activeAssessment['status'] !== 'active') {
+            $errorMsg = "Sesi Pre-Hiring Assessment <strong>" . htmlspecialchars($assessCode) . "</strong> masih berstatus menunggu aktivasi pembayaran oleh HRD/Admin.";
+            $action = 'welcome';
+        } elseif ((int)$activeAssessment['used_count'] >= (int)$activeAssessment['candidate_quota']) {
+            $errorMsg = "Kuota kandidat untuk kode assessment <strong>" . htmlspecialchars($assessCode) . "</strong> sudah penuh.";
+            $action = 'welcome';
+        } else {
+            $isUnlocked = true;
+        }
+    } elseif ($isCurrentTrackFree) {
         if (!$isLoggedIn) {
             header("Location: login.php?redirect=" . urlencode("exam.php?track=" . $trackKey) . "&notice=login_required");
             exit();
@@ -104,10 +135,46 @@ if ($action === 'start_exam') {
         // =========================================================================
         // 2. ATURAN JALUR BERBAYAR (SQL, FLUTTER, JAVA, PYTHON, JALUR KARIR, DLL)
         // =========================================================================
-        // 1. Check Voucher Code
-        if (!empty($voucherCode) && in_array($voucherCode, $validVouchers)) {
-            $isUnlocked = true;
-            $_SESSION['unlocked_tracks'][$trackKey] = true;
+        // 1. Check Batch Voucher (Database B2B Quota) & Partner Fallback Vouchers
+        if (!empty($voucherCode)) {
+            $voucherMatchedDb = false;
+            if ($conn && $conn instanceof mysqli && !$conn->connect_error) {
+                $vStmt = @$conn->prepare("SELECT * FROM academy_partner_vouchers WHERE voucher_code = ? LIMIT 1");
+                if ($vStmt) {
+                    $vStmt->bind_param('s', $voucherCode);
+                    $vStmt->execute();
+                    $vRow = $vStmt->get_result()->fetch_assoc();
+                    $vStmt->close();
+                    if ($vRow) {
+                        $voucherMatchedDb = true;
+                        $allowedList = trim($vRow['allowed_tracks']);
+                        $trackAllowed = ($allowedList === 'all' || in_array($trackKey, array_map('trim', explode(',', $allowedList)), true));
+                        $notExpired = (empty($vRow['expires_at']) || $vRow['expires_at'] >= date('Y-m-d'));
+                        if ($vRow['status'] !== 'active') {
+                            $errorMsg = "Voucher B2B <strong>" . htmlspecialchars($voucherCode) . "</strong> belum diaktifkan (menunggu verifikasi pembayaran).";
+                            $action = 'welcome';
+                        } elseif (!$notExpired) {
+                            $errorMsg = "Voucher B2B <strong>" . htmlspecialchars($voucherCode) . "</strong> telah kedaluwarsa.";
+                            $action = 'welcome';
+                        } elseif ((int)$vRow['used_count'] >= (int)$vRow['seat_quota']) {
+                            $errorMsg = "Kuota kursi voucher <strong>" . htmlspecialchars($voucherCode) . "</strong> sudah penuh (" . $vRow['seat_quota'] . "/" . $vRow['seat_quota'] . ").";
+                            $action = 'welcome';
+                        } elseif (!$trackAllowed) {
+                            $errorMsg = "Voucher <strong>" . htmlspecialchars($voucherCode) . "</strong> hanya berlaku untuk jalur: " . htmlspecialchars($allowedList);
+                            $action = 'welcome';
+                        } else {
+                            $isUnlocked = true;
+                            $_SESSION['unlocked_tracks'][$trackKey] = true;
+                            $_SESSION['exam_voucher_used'][$trackKey] = ['code' => $voucherCode, 'partner' => $vRow['partner_slug']];
+                        }
+                    }
+                }
+            }
+            if (!$voucherMatchedDb && in_array($voucherCode, $validVouchers, true)) {
+                $isUnlocked = true;
+                $_SESSION['unlocked_tracks'][$trackKey] = true;
+                $_SESSION['exam_voucher_used'][$trackKey] = ['code' => $voucherCode, 'partner' => 'msc-usn'];
+            }
         }
 
         // 2. Check Session Cache
@@ -179,30 +246,72 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $action === 'submit_exam
     $recipientName = trim($_POST['recipient_name'] ?? '');
     $recipientEmail = trim($_POST['recipient_email'] ?? '');
     $submittedAnswers = $_POST['answers'] ?? [];
+    $examToken = trim($_POST['exam_token'] ?? '');
 
     if (empty($recipientName)) {
         $recipientName = $defaultName ?: 'Peserta Skillance Academy';
     }
 
-    $allQuestions = $trackInfo['questions'];
-    $totalQuestions = count($allQuestions);
+    $questionBank = $trackInfo['questions'];
+    $sessionItems = [];
+    if ($examToken !== '' && !empty($_SESSION['active_exam'][$examToken]) && ($_SESSION['active_exam'][$examToken]['track'] ?? '') === $trackKey) {
+        $sessionItems = $_SESSION['active_exam'][$examToken]['items'] ?? [];
+        unset($_SESSION['active_exam'][$examToken]);
+    }
+
     $correctCount = 0;
     $breakdown = [];
 
-    foreach ($allQuestions as $qIdx => $q) {
-        $userAns = isset($submittedAnswers[$qIdx]) ? (int)$submittedAnswers[$qIdx] : -1;
-        $isCorrect = ($userAns === (int)$q['ans']);
-        if ($isCorrect) {
-            $correctCount++;
+    if (!empty($sessionItems)) {
+        $totalQuestions = count($sessionItems);
+        foreach ($sessionItems as $qIdx => $metaItem) {
+            $origIdx = (int)$metaItem['orig_idx'];
+            $optOrder = $metaItem['opt_order'] ?? [0, 1, 2, 3];
+            $q = $questionBank[$origIdx] ?? null;
+            if (!$q) continue;
+
+            $displayedOptions = [];
+            $correctDisplayIdx = 0;
+            foreach ($optOrder as $dispIdx => $origOptIdx) {
+                $displayedOptions[] = $q['options'][$origOptIdx] ?? '';
+                if ((int)$origOptIdx === (int)$q['ans']) {
+                    $correctDisplayIdx = (int)$dispIdx;
+                }
+            }
+
+            $userAns = isset($submittedAnswers[$qIdx]) ? (int)$submittedAnswers[$qIdx] : -1;
+            $isCorrect = ($userAns === $correctDisplayIdx);
+            if ($isCorrect) {
+                $correctCount++;
+            }
+            $breakdown[] = [
+                'q' => $q['q'],
+                'options' => $displayedOptions,
+                'user_ans' => $userAns,
+                'correct_ans' => $correctDisplayIdx,
+                'is_correct' => $isCorrect,
+                'exp' => $q['exp']
+            ];
         }
-        $breakdown[] = [
-            'q' => $q['q'],
-            'options' => $q['options'],
-            'user_ans' => $userAns,
-            'correct_ans' => (int)$q['ans'],
-            'is_correct' => $isCorrect,
-            'exp' => $q['exp']
-        ];
+    } else {
+        $fallbackCount = min(count($questionBank), (int)($trackInfo['exam_question_count'] ?? (($trackInfo['type'] ?? 'course') === 'career' ? 25 : 15)));
+        $allQuestions = array_slice($questionBank, 0, $fallbackCount);
+        $totalQuestions = count($allQuestions);
+        foreach ($allQuestions as $qIdx => $q) {
+            $userAns = isset($submittedAnswers[$qIdx]) ? (int)$submittedAnswers[$qIdx] : -1;
+            $isCorrect = ($userAns === (int)$q['ans']);
+            if ($isCorrect) {
+                $correctCount++;
+            }
+            $breakdown[] = [
+                'q' => $q['q'],
+                'options' => $q['options'],
+                'user_ans' => $userAns,
+                'correct_ans' => (int)$q['ans'],
+                'is_correct' => $isCorrect,
+                'exp' => $q['exp']
+            ];
+        }
     }
 
     $finalScore = ($totalQuestions > 0) ? round(($correctCount / $totalQuestions) * 100) : 0;
@@ -290,6 +399,58 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $action === 'submit_exam
                     $ins->close();
                 }
             }
+        }
+
+        // Catat penggunaan Batch Voucher B2B & nilai ke rekap otomatis Dashboard Mitra
+        if ($conn && !empty($_SESSION['exam_voucher_used'][$trackKey])) {
+            $vMeta = $_SESSION['exam_voucher_used'][$trackKey];
+            $vCodeUsed = $vMeta['code'];
+            $vPartnerSlug = $vMeta['partner'] ?? 'msc-usn';
+            $gradeStr = $finalScore >= 90 ? 'Grade A' : ($finalScore >= 80 ? 'Grade B+' : 'Grade B');
+            $redStmt = @$conn->prepare("
+                INSERT IGNORE INTO academy_voucher_redemptions
+                (voucher_code, partner_slug, user_id, student_name, student_email, track_id, track_title, certificate_no, exam_score, grade)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
+            if ($redStmt) {
+                $uIdNum = (int)($userId ?: 0);
+                $redStmt->bind_param('ssisssssis', $vCodeUsed, $vPartnerSlug, $uIdNum, $recipientName, $recipientEmail, $trackKey, $trackInfo['title'], $certificateNo, $finalScore, $gradeStr);
+                $redStmt->execute();
+                $insertedRedemption = $redStmt->affected_rows > 0;
+                $redStmt->close();
+                if ($insertedRedemption) {
+                    $incStmt = @$conn->prepare("UPDATE academy_partner_vouchers SET used_count = LEAST(seat_quota, used_count + 1) WHERE voucher_code = ?");
+                    if ($incStmt) {
+                        $incStmt->bind_param('s', $vCodeUsed);
+                        $incStmt->execute();
+                        $incStmt->close();
+                    }
+                }
+            }
+            unset($_SESSION['exam_voucher_used'][$trackKey]);
+        }
+    }
+
+    // Rekam hasil jika ujian berasal dari Corporate Pre-Hiring Assessment (?assess=CODE)
+    if ($isAssessmentMode && $assessCode !== '' && $conn && $conn instanceof mysqli && !$conn->connect_error) {
+        $gradeChar = $finalScore >= 85 ? 'A' : ($finalScore >= 75 ? 'B+' : ($finalScore >= 60 ? 'B' : 'C'));
+        $recText = $finalScore >= 75 ? 'Direkomendasikan Interview' : ($finalScore >= 60 ? 'Perlu Pertimbangan Teknis' : 'Belum Memenuhi Standar');
+        $passFlag = $passed ? 1 : 0;
+        $arStmt = @$conn->prepare("
+            INSERT INTO academy_assessment_results
+            (assess_code, candidate_name, candidate_email, track_key, score, grade, passed, recommendation)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ");
+        if ($arStmt) {
+            $arStmt->bind_param('ssssisis', $assessCode, $recipientName, $recipientEmail, $trackKey, $finalScore, $gradeChar, $passFlag, $recText);
+            $arStmt->execute();
+            $arStmt->close();
+        }
+        $uAssess = @$conn->prepare("UPDATE academy_company_assessments SET used_count = LEAST(candidate_quota, used_count + 1) WHERE assess_code = ?");
+        if ($uAssess) {
+            $uAssess->bind_param('s', $assessCode);
+            $uAssess->execute();
+            $uAssess->close();
         }
     }
 
@@ -723,7 +884,7 @@ $seoBreadcrumbs = [
                                                             <div class="fw-bold text-warning" style="font-size: 0.95rem; color: #d97706 !important;">Rp <?= number_format($info['price'], 0, ',', '.') ?></div>
                                                         <?php endif; ?>
                                                     </div>
-                                                    <span class="small text-secondary" style="font-size: 0.74rem;"><i class="fa-regular fa-clock me-1"></i> <?= $info['duration_minutes'] ?>m / 10 Soal</span>
+                                                    <span class="small text-secondary" style="font-size: 0.74rem;"><i class="fa-regular fa-clock me-1"></i> <?= $info['duration_minutes'] ?>m / <?= (int)($info['exam_question_count'] ?? 15) ?> Soal Acak (Bank <?= count($info['questions']) ?>)</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -746,7 +907,7 @@ $seoBreadcrumbs = [
                                                         <?php if ($isCarVerified): ?>
                                                             <span class="badge bg-success rounded-pill small"><i class="fa-solid fa-circle-check me-1"></i> TERVERIFIKASI</span>
                                                         <?php else: ?>
-                                                            <span class="badge bg-success rounded-pill small">25 Soal Komprehensif</span>
+                                                            <span class="badge bg-success rounded-pill small"><?= (int)($info['exam_question_count'] ?? 25) ?> Soal Acak (Bank <?= count($info['questions']) ?>)</span>
                                                         <?php endif; ?>
                                                     </div>
                                                     <h5 class="fw-bold text-navy mb-2"><?= htmlspecialchars($info['title']) ?></h5>
@@ -795,7 +956,7 @@ $seoBreadcrumbs = [
                                             <strong class="text-navy">Sertifikat & Ujian 100% Bebas Biaya (Gratis)!</strong>
                                         </div>
                                         <div class="small text-muted">
-                                            Akun Anda (<strong><?= htmlspecialchars($defaultName) ?></strong>) telah terhubung. Ujian evaluasi ini tidak dipungut biaya apapun. Selesaikan 10 butir soal dengan skor minimal 70% untuk langsung mengklaim dan menerbitkan sertifikat digital resmi ber-QR Code atas nama Anda.
+                                            Akun Anda (<strong><?= htmlspecialchars($defaultName) ?></strong>) telah terhubung. Ujian evaluasi ini tidak dipungut biaya apapun. Selesaikan 15 butir soal acak (diambil dari bank 30 soal) dengan skor minimal 70% untuk langsung mengklaim dan menerbitkan sertifikat digital resmi ber-QR Code atas nama Anda.
                                         </div>
                                     </div>
 
@@ -823,9 +984,22 @@ $seoBreadcrumbs = [
                                         </div>
                                     </div>
 
+                                    <?php if ($isAssessmentMode && $activeAssessment): ?>
+                                    <div class="alert alert-info border-0 rounded-3 p-3 mb-3 shadow-sm">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <i class="fa-solid fa-building-user fs-5 text-primary"></i>
+                                            <strong class="text-navy">Tes Penyaringan Kandidat: <?= htmlspecialchars($activeAssessment['company_name']) ?></strong>
+                                        </div>
+                                        <div class="small text-secondary">
+                                            Kode Sesi: <strong class="font-monospace"><?= htmlspecialchars($assessCode) ?></strong> &bull; Materi: <strong><?= htmlspecialchars($trackInfo['title']) ?></strong>. Biaya tes ditanggung perusahaan — silakan lengkapi data kandidat dan mulai ujian.
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+
                                     <form id="startExamForm" action="exam.php" method="POST">
                                         <input type="hidden" name="action" value="start_exam">
                                         <input type="hidden" name="track" id="formTrackKey" value="<?= htmlspecialchars($trackKey) ?>">
+                                        <input type="hidden" name="assess_code" value="<?= htmlspecialchars($assessCode) ?>">
                                         <input type="hidden" name="invoice_no" id="formInvoiceNo" value="<?= htmlspecialchars($activeInv) ?>">
 
                                         <div class="mb-3">
@@ -878,7 +1052,11 @@ $seoBreadcrumbs = [
                                         </div>
 
                                         <!-- START EXAM BUTTON -->
-                                        <?php if ($isCurrentTrackFree): ?>
+                                        <?php if ($isAssessmentMode && $activeAssessment): ?>
+                                            <button type="submit" class="btn btn-primary btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm" style="background-color: #0d2e5c !important;">
+                                                <i class="fa-solid fa-play me-2 text-warning"></i> Mulai Tes Seleksi Kandidat Sekarang &raquo;
+                                            </button>
+                                        <?php elseif ($isCurrentTrackFree): ?>
                                             <?php if ($isLoggedIn): ?>
                                                 <button type="submit" class="btn btn-success btn-lg fw-bold w-100 py-3 rounded-pill text-white shadow-sm" id="btnSubmitExam" style="background-color: #04AA6D !important;">
                                                     <i class="fa-solid fa-play me-2"></i> Mulai Ujian Evaluasi (Gratis) &raquo;
@@ -1153,7 +1331,46 @@ Mohon diverifikasi agar akses ujian terbuka. Terima kasih!`;
     <?php elseif ($action === 'start_exam' && !$resultData): 
         $recipientName = trim($_POST['recipient_name'] ?? $_GET['recipient_name'] ?? $defaultName ?: 'Peserta Ujian');
         $recipientEmail = trim($_POST['recipient_email'] ?? $_GET['recipient_email'] ?? $defaultEmail ?: '');
-        $questions = $trackInfo['questions'];
+        $questionPool = $trackInfo['questions'];
+        $targetCount = min(count($questionPool), (int)($trackInfo['exam_question_count'] ?? (($trackInfo['type'] ?? 'course') === 'career' ? 25 : 15)));
+        $poolIndices = array_keys($questionPool);
+        shuffle($poolIndices);
+        $pickedIndices = array_slice($poolIndices, 0, $targetCount);
+
+        $questions = [];
+        $sessionMap = [];
+        foreach ($pickedIndices as $origIdx) {
+            $origQ = $questionPool[$origIdx];
+            $optIndices = array_keys($origQ['options']);
+            shuffle($optIndices);
+            $shuffledOpts = [];
+            foreach ($optIndices as $oi) {
+                $shuffledOpts[] = $origQ['options'][$oi];
+            }
+            $sessionMap[] = [
+                'orig_idx' => (int)$origIdx,
+                'opt_order' => array_values($optIndices),
+            ];
+            $questions[] = [
+                'q' => $origQ['q'],
+                'options' => $shuffledOpts,
+            ];
+        }
+
+        $examToken = bin2hex(random_bytes(8));
+        if (!isset($_SESSION['active_exam']) || !is_array($_SESSION['active_exam'])) {
+            $_SESSION['active_exam'] = [];
+        }
+        // Batasi agar tidak menumpuk di session
+        if (count($_SESSION['active_exam']) > 5) {
+            $_SESSION['active_exam'] = array_slice($_SESSION['active_exam'], -4, 4, true);
+        }
+        $_SESSION['active_exam'][$examToken] = [
+            'track' => $trackKey,
+            'items' => $sessionMap,
+            'created_at' => time(),
+        ];
+
         $totalQuestions = count($questions);
         $durationMinutes = $trackInfo['duration_minutes'] ?? 15;
     ?>
@@ -1180,6 +1397,8 @@ Mohon diverifikasi agar akses ujian terbuka. Terima kasih!`;
                     <form id="examForm" action="exam.php" method="POST">
                         <input type="hidden" name="action" value="submit_exam">
                         <input type="hidden" name="track" value="<?= htmlspecialchars($trackKey) ?>">
+                        <input type="hidden" name="assess_code" value="<?= htmlspecialchars($assessCode) ?>">
+                        <input type="hidden" name="exam_token" value="<?= htmlspecialchars($examToken) ?>">
                         <input type="hidden" name="recipient_name" value="<?= htmlspecialchars($recipientName) ?>">
                         <input type="hidden" name="recipient_email" value="<?= htmlspecialchars($recipientEmail) ?>">
 

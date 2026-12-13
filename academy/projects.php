@@ -122,6 +122,60 @@ $projects = [
             'Bab 6: Pengolahan Webhook Notification & Pembaruan Status Pesanan',
             'Bab 7: Manajemen Pesanan Admin, Input Resi, dan Notifikasi Email'
         ]
+    ],
+    [
+        'id' => 'qa-automation-kit',
+        'title' => 'QA & Software Testing Portfolio Kit (Playwright POM + Postman + Test Plan)',
+        'category' => 'qa-security',
+        'badge' => 'Karir QA Ready',
+        'badge_color' => 'bg-success',
+        'desc' => 'Starter kit portofolio QA Engineer lengkap: E2E Automation Playwright pola Page Object Model, Postman API Collection + Newman CI, k6 Load Test script, serta dokumen IEEE Test Plan & Bug Report Template.',
+        'tech' => ['Playwright TS', 'Page Object Model', 'Postman/Newman', 'k6 Load Test', 'IEEE Test Plan'],
+        'pages' => '95 Halaman + Repo ZIP',
+        'price_old' => 'Rp 129.000',
+        'price_now' => 'Rp 49.000',
+        'suitable_for' => 'Portofolio Melamar Kerja QA Engineer / SDET & Audit Tugas Akhir',
+        'features' => [
+            'Struktur Playwright Page Object Model (POM) siap dijalankan',
+            'Koleksi API Testing Postman lengkap dengan JSON Schema assertion',
+            'Template resmi IEEE-829 Test Plan, Test Case Matrix & Bug Report',
+            'Skrip Performance Load Test k6 beserta contoh threshold CI/CD GitHub Actions',
+            'Checklist audit keamanan OWASP Top 10 untuk aplikasi web & API'
+        ],
+        'chapters' => [
+            'Bab 1: Setup Proyek Playwright TypeScript & Page Object Model',
+            'Bab 2: Penulisan E2E Test Anti-Flaky dengan Web-First Assertions',
+            'Bab 3: API Test Suite & Newman CLI Automation',
+            'Bab 4: Penyusunan Dokumen IEEE Test Plan & Traceability Matrix',
+            'Bab 5: Load Testing dengan k6 & Integrasi Quality Gate CI/CD'
+        ]
+    ],
+    [
+        'id' => 'laravel-api-starter',
+        'title' => 'Laravel 11 SaaS & REST API Boilerplate + UML/ERD & QA Checklist',
+        'category' => 'laravel-blade',
+        'badge' => 'Best Value Dev',
+        'badge_color' => 'bg-info text-dark',
+        'desc' => 'Fondasi backend Laravel 11 siap pakai lengkap dengan Sanctum Bearer Auth, Role-Based Access Control (Admin/Keuangan/Partner), Diagram UML/ERD, OpenAPI Spec, dan PHPUnit Feature Tests.',
+        'tech' => ['Laravel 11', 'Sanctum Auth', 'Eloquent Anti N+1', 'UML/ERD', 'PHPUnit Test'],
+        'pages' => '130 Halaman + Boilerplate ZIP',
+        'price_old' => 'Rp 149.000',
+        'price_now' => 'Rp 59.000',
+        'suitable_for' => 'Proyek Freelance Backend, Skripsi Sistem Informasi & Integrasi Mobile Flutter',
+        'features' => [
+            'Autentikasi API Sanctum + Rate Limiting login anti brute-force',
+            'Middleware RBAC multi-role siap kustomisasi',
+            'Optimasi Eager Loading & Redis Cache untuk query cepat',
+            'Dilengkapi dokumentasi Diagram UML/ERD & Feature Test otomatis',
+            'Panduan deployment produksi ke VPS Nginx + HTTPS Let\'s Encrypt'
+        ],
+        'chapters' => [
+            'Bab 1: Arsitektur Clean Laravel 11 & Skema ERD Multi-Role',
+            'Bab 2: Implementasi Sanctum Token Auth & RBAC Middleware',
+            'Bab 3: Pembangunan Endpoint CRUD & JsonResource Standar Industri',
+            'Bab 4: Penulisan Automated Feature Test dengan RefreshDatabase',
+            'Bab 5: Optimasi Cache, Queue & Deployment Produksi VPS'
+        ]
     ]
 ];
 
@@ -152,7 +206,8 @@ $seoBreadcrumbs = [
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
     function checkInvoiceVerification() {
         const invInput = document.getElementById('inputCheckInvoice');
         if (!invInput || !invInput.value) return;
@@ -540,13 +595,36 @@ $seoBreadcrumbs = [
     </header>
 
     <main class="container py-5">
+
+        <!-- PORTAL AKSES & DOWNLOAD OTOMATIS INVOICE LUNAS -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="border-left: 5px solid #04AA6D !important;">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-6">
+                    <span class="badge bg-success-subtle text-success fw-bold rounded-pill px-2 py-1 mb-1">
+                        <i class="fa-solid fa-bolt me-1"></i> Akses Unduhan Otomatis Pasca-Bayar
+                    </span>
+                    <h5 class="fw-bold text-navy mb-1">Sudah Punya Nomor Invoice Lunas? Unduh Paket Anda di Sini</h5>
+                    <p class="small text-muted mb-0">Begitu pembayaran dikonfirmasi lunas (status <code>verified</code>), tautan download ZIP berisi <strong>Starter Code + Panduan PDF + UML/ERD + QA Test Plan</strong> otomatis terbuka.</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="input-group">
+                        <input type="text" id="portalCheckInvoiceInput" class="form-control font-monospace text-uppercase" placeholder="Masukkan No. Invoice (cth: INV-2026-1234)">
+                        <button type="button" onclick="checkPortalAutoDownload()" class="btn btn-success fw-bold px-4" style="background:#04AA6D;">
+                            <i class="fa-solid fa-download me-1"></i> Cek &amp; Unduh ZIP
+                        </button>
+                    </div>
+                    <div id="portalDownloadResult" class="mt-2 small"></div>
+                </div>
+            </div>
+        </div>
         
         <!-- FILTER CHIPS -->
         <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
             <button class="filter-btn active" onclick="filterProjects('all', this)">Semua Kit Proyek</button>
-            <button class="filter-btn" onclick="filterProjects('laravel-blade', this)">Laravel 10 & Blade</button>
-            <button class="filter-btn" onclick="filterProjects('fullstack', this)">Fullstack PHP & MySQL</button>
-            <button class="filter-btn" onclick="filterProjects('api-payment', this)">API & Payment Gateway</button>
+            <button class="filter-btn" onclick="filterProjects('laravel-blade', this)">Laravel &amp; Blade</button>
+            <button class="filter-btn" onclick="filterProjects('fullstack', this)">Fullstack PHP &amp; MySQL</button>
+            <button class="filter-btn" onclick="filterProjects('api-payment', this)">API &amp; Payment Gateway</button>
+            <button class="filter-btn" onclick="filterProjects('qa-security', this)">QA &amp; Portfolio Kit</button>
         </div>
 
         <!-- PROJECT GRID -->
@@ -1223,7 +1301,8 @@ Berikut saya lampirkan tangkapan layar bukti transfernya. Mohon dikonfirmasi pem
                 invoice_no: randomInv,
                 product_id: kitId,
                 product_title: title,
-                nominal: parseInt(price.replace(/[^0-9]/g, '')) || 79000
+                nominal: parseInt(price.replace(/[^0-9]/g, '')) || 79000,
+                download_url: 'download_kit.php?invoice=' + encodeURIComponent(randomInv)
             })
         }).catch(() => {});
 
@@ -1233,6 +1312,29 @@ Berikut saya lampirkan tangkapan layar bukti transfernya. Mohon dikonfirmasi pem
         // Show Modal
         const modal = new bootstrap.Modal(document.getElementById('qrisCheckoutModal'));
         modal.show();
+    }
+
+    function checkPortalAutoDownload() {
+        const inp = document.getElementById('portalCheckInvoiceInput');
+        const out = document.getElementById('portalDownloadResult');
+        const inv = (inp?.value || '').trim();
+        if (!inv) return;
+        out.innerHTML = '<span class="text-primary"><i class="fa-solid fa-spinner fa-spin me-1"></i> Memeriksa status invoice...</span>';
+        fetch('api/order_status.php?action=check&invoice=' + encodeURIComponent(inv))
+            .then(r => r.json())
+            .then(res => {
+                if (res.status === 'verified' && res.data && res.data.download_url) {
+                    out.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span><i class="fa-solid fa-circle-check me-1"></i> <strong>${res.data.product_title || inv}</strong> siap diunduh!</span>
+                        <a href="${res.data.download_url}" class="btn btn-sm btn-success fw-bold rounded-pill px-3"><i class="fa-solid fa-file-zipper me-1"></i> Download ZIP Sekarang</a>
+                    </div>`;
+                } else {
+                    out.innerHTML = `<div class="alert alert-warning py-2 px-3 mb-0"><i class="fa-solid fa-clock me-1"></i> ${res.message || 'Invoice masih pending verifikasi admin.'}</div>`;
+                }
+            })
+            .catch(() => {
+                out.innerHTML = '<span class="text-danger">Gagal terhubung ke server pengecekan.</span>';
+            });
     }
 
     function startQrisTimer(durationSeconds) {

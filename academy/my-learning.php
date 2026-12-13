@@ -931,6 +931,60 @@ $seoBreadcrumbs = [
                                                         </div>
                                                     </a>
                                                 </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=git" class="quick-course-card">
+                                                        <i class="fa-brands fa-git-alt fs-3" style="color:#f97316;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">Git &amp; GitHub</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">Kolaborasi &amp; PR</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=laravel" class="quick-course-card">
+                                                        <i class="fa-brands fa-laravel fs-3" style="color:#ef4444;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">Laravel &amp; API</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">MVC &amp; Express.js</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=devops" class="quick-course-card">
+                                                        <i class="fa-solid fa-server fs-3" style="color:#0284c7;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">DevOps &amp; VPS</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">Linux, Docker &amp; Nginx</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=data_analytics" class="quick-course-card">
+                                                        <i class="fa-solid fa-chart-line fs-3" style="color:#16a34a;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">Data Analytics</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">Excel, SQL &amp; BI</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=ai_engineering" class="quick-course-card">
+                                                        <i class="fa-solid fa-robot fs-3" style="color:#7c3aed;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">AI Engineering</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">LLM API &amp; RAG</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                                <div class="col-6 col-md-4">
+                                                    <a href="learn.php?c=cybersecurity" class="quick-course-card">
+                                                        <i class="fa-solid fa-shield-halved fs-3" style="color:#b91c1c;"></i>
+                                                        <div>
+                                                            <strong class="d-block text-navy small">Cybersecurity</strong>
+                                                            <small class="text-muted" style="font-size: 0.7rem;">OWASP Secure Code</small>
+                                                        </div>
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

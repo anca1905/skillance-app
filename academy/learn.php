@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/tutorials_data.php';
+require_once __DIR__ . '/includes/challenge_engine.php';
 
 $userId = $_SESSION['user_id'] ?? null;
 $userName = $_SESSION['user_name'] ?? 'Tamu Mahasiswa';
@@ -25,6 +26,7 @@ if (!isset($topics[$currentTopicKey])) {
 }
 
 $currentTopic = $topics[$currentTopicKey];
+$challengeData = getSkillanceChallenge($currentCourse, $currentTopicKey, $currentTopic);
 
 // Determine Previous and Next topics
 $currentIndex = array_search($currentTopicKey, $topicKeys);
@@ -35,7 +37,13 @@ $nextTopicKey = ($currentIndex < count($topicKeys) - 1) ? $topicKeys[$currentInd
 $ogMap = [
     'flutter' => 'https://academy.skillance.cloud/assets/img/og-flutter.png',
     'uiux'    => 'https://academy.skillance.cloud/assets/img/og-uiux.png',
-    'qa'      => 'https://academy.skillance.cloud/assets/img/og-qa.png',
+    'qa'      => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'git'     => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'laravel' => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'devops'  => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'data_analytics' => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'ai_engineering' => 'https://academy.skillance.cloud/assets/img/og-learn.png',
+    'cybersecurity'  => 'https://academy.skillance.cloud/assets/img/og-learn.png',
 ];
 $seoOgImage = $ogMap[$currentCourse] ?? 'https://academy.skillance.cloud/assets/img/og-learn.png';
 $seoTitle = $currentTopic['title'] . ' - Tutorial ' . $courseData['name'] . ' | Skillance Academy';
@@ -751,9 +759,14 @@ $seoCustomSchemaJson = json_encode([
                     <?php endif; ?>
                 </div>
 
-                <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-sm <?= $isCurrentCourseFree ? 'btn-outline-success text-success' : 'btn-outline-warning text-dark' ?> fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" style="<?= $isCurrentCourseFree ? 'background-color: #f0fdf4; border-color: #04AA6D;' : 'background-color: #fffbeb; border-color: #fca311;' ?>" title="<?= $isCurrentCourseFree ? 'Ujian & Klaim Sertifikat Resmi Gratis' : 'Ambil Ujian & Sertifikat Resmi SoloLearn-Style' ?>">
-                    <i class="fa-solid fa-graduation-cap <?= $isCurrentCourseFree ? 'text-success' : 'text-warning' ?>"></i> <span>Sertifikat Kelulusan Resmi (<?= $isCurrentCourseFree ? 'Gratis' : 'Rp 19.000' ?>)</span>
-                </a>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a href="cheatsheet.php?c=<?= urlencode($currentCourse) ?>&p=<?= urlencode($currentTopicKey) ?>" target="_blank" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" title="Unduh atau Cetak Rangkuman 1 Halaman (PDF)">
+                        <i class="fa-solid fa-file-pdf text-danger"></i> <span>Cheat Sheet PDF</span>
+                    </a>
+                    <a href="exam.php?track=<?= urlencode($currentCourse) ?>" class="btn btn-sm <?= $isCurrentCourseFree ? 'btn-outline-success text-success' : 'btn-outline-warning text-dark' ?> fw-bold rounded-pill px-3 py-1 shadow-sm d-inline-flex align-items-center gap-1" style="<?= $isCurrentCourseFree ? 'background-color: #f0fdf4; border-color: #04AA6D;' : 'background-color: #fffbeb; border-color: #fca311;' ?>" title="<?= $isCurrentCourseFree ? 'Ujian & Klaim Sertifikat Resmi Gratis' : 'Ambil Ujian & Sertifikat Resmi SoloLearn-Style' ?>">
+                        <i class="fa-solid fa-graduation-cap <?= $isCurrentCourseFree ? 'text-success' : 'text-warning' ?>"></i> <span>Sertifikat Kelulusan Resmi (<?= $isCurrentCourseFree ? 'Gratis' : 'Rp 19.000' ?>)</span>
+                    </a>
+                </div>
             </div>
 
             <hr class="text-muted my-3">
@@ -780,6 +793,12 @@ $seoCustomSchemaJson = json_encode([
                         'vue' => 'html',
                         'jquery' => 'javascript',
                         'qa' => 'html',
+                        'git' => 'html',
+                        'laravel' => 'html',
+                        'devops' => 'html',
+                        'data_analytics' => 'html',
+                        'ai_engineering' => 'html',
+                        'cybersecurity' => 'html',
                     ];
                     $codeLangClass = $prismLangMap[$currentCourse] ?? 'html';
                 ?>
@@ -821,6 +840,50 @@ $seoCustomSchemaJson = json_encode([
                     <div id="quizResultMsg" class="small p-2 rounded-2" style="display:none;"></div>
                 </div>
             <?php endif; ?>
+
+            <!-- INTERACTIVE MINI-CHALLENGE + VERIFIKASI OTOMATIS -->
+            <div class="card border-0 rounded-4 shadow-sm mb-4 overflow-hidden" id="miniChallengeCard" style="border: 1px solid #cbd5e1 !important;">
+                <div class="px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 text-white" style="background: linear-gradient(135deg, #071a35 0%, #0d2e5c 100%);">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-warning text-dark fw-bold rounded-pill px-2 py-1"><i class="fa-solid fa-terminal me-1"></i> Mini-Challenge</span>
+                        <h6 class="fw-bold mb-0 text-white"><?= htmlspecialchars($challengeData['title']) ?></h6>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-white bg-opacity-15 text-white border border-white border-opacity-25 rounded-pill px-2 py-1" style="font-size:0.72rem;">
+                            Level: <?= htmlspecialchars($challengeData['difficulty']) ?>
+                        </span>
+                        <span id="challengeSolvedBadge" class="badge bg-success rounded-pill px-2 py-1" style="display:none; font-size:0.72rem;">
+                            <i class="fa-solid fa-circle-check me-1"></i> Terverifikasi Lulus
+                        </span>
+                    </div>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="small text-secondary mb-3" style="line-height: 1.65;">
+                        <?= $challengeData['instructions'] ?>
+                    </p>
+                    <textarea id="challengeCodeInput" class="form-control font-monospace bg-dark text-light border-0 rounded-3 p-3 mb-3" rows="7" spellcheck="false" style="font-size: 0.85rem; line-height: 1.55;"><?= htmlspecialchars($challengeData['starter_code']) ?></textarea>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="btnVerifyChallenge" onclick="runChallengeVerification()" class="btn btn-success btn-sm fw-bold rounded-pill px-3 py-2 shadow-xs" style="background-color: #04AA6D !important;">
+                                <i class="fa-solid fa-play me-1"></i> Verifikasi Jawaban Otomatis
+                            </button>
+                            <button type="button" onclick="toggleChallengeHint()" class="btn btn-outline-warning text-dark btn-sm fw-semibold rounded-pill px-3 py-2">
+                                <i class="fa-regular fa-lightbulb me-1"></i> Petunjuk
+                            </button>
+                            <button type="button" onclick="showChallengeSolution()" class="btn btn-outline-secondary btn-sm fw-semibold rounded-pill px-3 py-2">
+                                <i class="fa-solid fa-key me-1"></i> Lihat Solusi
+                            </button>
+                        </div>
+                        <button type="button" onclick="resetChallengeCode()" class="btn btn-link btn-sm text-muted text-decoration-none p-0">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Reset Kode Awal
+                        </button>
+                    </div>
+                    <div id="challengeHintBox" class="alert alert-warning border-0 small py-2 px-3 rounded-3 mb-2" style="display:none;">
+                        <i class="fa-solid fa-lightbulb me-1"></i> <strong>Tips:</strong> <?= htmlspecialchars($challengeData['hint']) ?>
+                    </div>
+                    <div id="challengeOutputBox" class="rounded-3 p-3 small" style="display:none; background:#f8fafc; border:1px solid #e2e8f0;"></div>
+                </div>
+            </div>
 
             <!-- CATATAN PRIBADI BELAJAR SISWA -->
             <div class="user-notes-card mb-4 border rounded-3 p-3 bg-white shadow-xs">
@@ -943,9 +1006,9 @@ $seoCustomSchemaJson = json_encode([
                         </h4>
                         <p class="text-white-50 small mb-0" style="max-width: 620px; line-height: 1.7;">
                             <?php if ($isCurrentCourseFree): ?>
-                                Materi tutorial dan Sertifikat Kelulusan Resmi untuk modul ini <strong>100% Bebas Biaya (Gratis)</strong>. Untuk mengklaim dan menerbitkan sertifikat ber-QR Code atas nama Anda, Anda <strong>wajib login</strong> dan lulus <strong>Ujian Evaluasi 10 Soal (Free)</strong>.
+                                Materi tutorial dan Sertifikat Kelulusan Resmi untuk modul ini <strong>100% Bebas Biaya (Gratis)</strong>. Untuk mengklaim dan menerbitkan sertifikat ber-QR Code atas nama Anda, Anda <strong>wajib login</strong> dan lulus <strong>Ujian Evaluasi 15 Soal Acak (Bank 30 Soal - Free)</strong>.
                             <?php else: ?>
-                                Materi tutorial ini sepenuhnya <strong>Gratis</strong> untuk dipelajari dan dipraktikkan kapan saja. Jika Anda ingin mendapatkan <strong>Sertifikat Kompetensi Digital Ber-QR Code Resmi</strong> untuk portofolio SKPI kampus dan CV kerja profesional, ikuti <strong>Ujian Evaluasi 10 Soal</strong> terstandarisasi.
+                                Materi tutorial ini sepenuhnya <strong>Gratis</strong> untuk dipelajari dan dipraktikkan kapan saja. Jika Anda ingin mendapatkan <strong>Sertifikat Kompetensi Digital Ber-QR Code Resmi</strong> untuk portofolio SKPI kampus dan CV kerja profesional, ikuti <strong>Ujian Evaluasi 15 Soal Acak</strong> dari bank soal terstandarisasi.
                             <?php endif; ?>
                         </p>
                     </div>
@@ -971,6 +1034,63 @@ $seoCustomSchemaJson = json_encode([
                     </div>
                 </div>
             </div>
+
+            <!-- FORUM DISKUSI & TANYA JAWAB PER TOPIK -->
+            <section class="card border-0 rounded-4 shadow-sm mb-4 p-4 bg-white" id="topicForumSection" style="border: 1px solid #e2e8f0 !important;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-2 py-1 fw-bold"><i class="fa-solid fa-comments me-1"></i> Diskusi Topik</span>
+                            <span class="small text-muted" id="forumCountBadge">Memuat diskusi...</span>
+                        </div>
+                        <h5 class="fw-bold text-navy mb-0 font-heading">Forum Tanya Jawab: <?= htmlspecialchars($currentTopic['title']) ?></h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="forumSortSelect" onchange="loadTopicForum()" class="form-select form-select-sm rounded-pill" style="width:auto;">
+                            <option value="recent">Terbaru</option>
+                            <option value="top">Paling Membantu</option>
+                        </select>
+                        <button type="button" onclick="toggleAskForm()" class="btn btn-sm btn-navy text-white fw-bold rounded-pill px-3" style="background:#0d2e5c;">
+                            <i class="fa-solid fa-plus me-1 text-warning"></i> Tanya Pertanyaan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Buat Pertanyaan -->
+                <div id="forumAskBox" class="p-3 rounded-3 bg-light border mb-3" style="display:none;">
+                    <?php if ($isLoggedIn): ?>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-navy mb-1">Judul Pertanyaan *</label>
+                            <input type="text" id="forumQTitle" class="form-control form-control-sm" placeholder="Contoh: Kenapa hasil query atau kode saya muncul error ini?">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-navy mb-1">Detail Masalah / Pertanyaan *</label>
+                            <textarea id="forumQBody" class="form-control form-control-sm" rows="3" placeholder="Jelaskan kendala atau bagian konsep yang membingungkan..."></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-navy mb-1">Potongan Kode (Opsional)</label>
+                            <textarea id="forumQCode" class="form-control form-control-sm font-monospace" rows="2" placeholder="Tempelkan cuplikan kode Anda di sini jika ada"></textarea>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" onclick="toggleAskForm()" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Batal</button>
+                            <button type="button" onclick="submitForumQuestion()" class="btn btn-sm btn-success fw-bold rounded-pill px-4" style="background:#04AA6D;">Kirim Pertanyaan &raquo;</button>
+                        </div>
+                    <?php else: ?>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="small text-secondary">
+                                <i class="fa-solid fa-user-lock text-warning me-1"></i> Silakan <strong>Login / Daftar Akun</strong> untuk mengajukan pertanyaan atau membantu menjawab diskusi teman sekelas.
+                            </div>
+                            <a href="login.php?redirect=<?= urlencode('learn.php?c=' . $currentCourse . '&p=' . $currentTopicKey . '#topicForumSection') ?>" class="btn btn-sm btn-warning text-navy fw-bold rounded-pill px-3" style="background:#fca311;">
+                                Login Sekarang &raquo;
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <div id="forumThreadsContainer" class="d-flex flex-column gap-3">
+                    <div class="text-center text-muted small py-3">Memuat daftar pertanyaan...</div>
+                </div>
+            </section>
 
             <!-- Bottom Nav Buttons -->
             <div class="nav-buttons-bar border-top pt-4">
@@ -1281,6 +1401,8 @@ $seoCustomSchemaJson = json_encode([
 
         document.addEventListener('DOMContentLoaded', function() {
             checkProgress();
+            initChallengeState();
+            loadTopicForum();
             const sidebar = document.getElementById('learnSidebar');
             const activeLink = document.querySelector('.learn-sidebar .topic-link.active');
             if (sidebar && activeLink) {
@@ -1289,6 +1411,382 @@ $seoCustomSchemaJson = json_encode([
                 sidebar.scrollTop = Math.max(0, linkTop - (sidebarHeight / 2));
             }
         });
+
+        // =====================================================================
+        // MINI-CHALLENGE AUTO-VERIFIER ENGINE
+        // =====================================================================
+        const CHALLENGE_CFG = <?= json_encode($challengeData, JSON_UNESCAPED_UNICODE) ?>;
+        const CHALLENGE_DONE_KEY = `challenge_done_${COURSE_KEY}_${TOPIC_KEY}`;
+
+        function initChallengeState() {
+            if (localStorage.getItem(CHALLENGE_DONE_KEY) === '1') {
+                const badge = document.getElementById('challengeSolvedBadge');
+                if (badge) badge.style.display = 'inline-block';
+            }
+        }
+
+        function toggleChallengeHint() {
+            const box = document.getElementById('challengeHintBox');
+            if (box) box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+        }
+
+        function resetChallengeCode() {
+            const ed = document.getElementById('challengeCodeInput');
+            if (ed) ed.value = CHALLENGE_CFG.starter_code || '';
+            const out = document.getElementById('challengeOutputBox');
+            if (out) out.style.display = 'none';
+        }
+
+        function showChallengeSolution() {
+            const ed = document.getElementById('challengeCodeInput');
+            if (ed && confirm('Tampilkan contoh solusi referensi ke dalam editor tantangan?')) {
+                ed.value = CHALLENGE_CFG.solution_code || '';
+            }
+        }
+
+        function loadLearnScript(src) {
+            return new Promise((resolve, reject) => {
+                const ex = document.querySelector(`script[src="${src}"]`);
+                if (ex) {
+                    if (ex.dataset.loaded === '1') return resolve();
+                    ex.addEventListener('load', () => resolve());
+                    ex.addEventListener('error', reject);
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+                s.onerror = () => reject(new Error('Gagal memuat runtime'));
+                document.head.appendChild(s);
+            });
+        }
+
+        let _learnPyodide = null;
+        async function getLearnPyodide() {
+            if (_learnPyodide) return _learnPyodide;
+            await loadLearnScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+            _learnPyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+            return _learnPyodide;
+        }
+
+        let _learnSqlEngine = null;
+        async function getLearnSqlDb() {
+            if (!_learnSqlEngine) {
+                await loadLearnScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+                _learnSqlEngine = await initSqlJs({ locateFile: f => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + f });
+            }
+            const db = new _learnSqlEngine.Database();
+            db.run(`
+                CREATE TABLE Customers (CustomerID INTEGER PRIMARY KEY, CustomerName TEXT, ContactName TEXT, City TEXT, Country TEXT, Status TEXT);
+                INSERT INTO Customers VALUES
+                  (101, 'Ahmad Fauzi', 'Ahmad', 'Makassar', 'Indonesia', 'Aktif'),
+                  (102, 'Siti Nurhaliza', 'Siti', 'Kuala Lumpur', 'Malaysia', 'Aktif'),
+                  (103, 'Budi Santoso', 'Budi', 'Surabaya', 'Indonesia', 'Aktif'),
+                  (104, 'Chen Wei', 'Wei', 'Singapore', 'Singapore', 'Aktif'),
+                  (105, 'Rina Kartika', 'Rina', 'Kendari', 'Indonesia', 'Alumni');
+                CREATE TABLE Users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, role TEXT, city TEXT);
+                INSERT INTO Users VALUES (1, 'Arsyad Ramsi', 'arsyad@skillance.cloud', 'admin', 'Kolaka'), (2, 'Nadia Putri', 'nadia@mahasiswa.ac.id', 'mahasiswa', 'Makassar');
+                CREATE TABLE Categories (CategoryID INTEGER PRIMARY KEY, CategoryName TEXT, Description TEXT);
+                INSERT INTO Categories VALUES (1, 'Kursus Koding', 'Kelas Web & Mobile'), (2, 'Sertifikasi SKPI', 'Ujian Kompetensi');
+                CREATE TABLE Products (ProductID INTEGER PRIMARY KEY, ProductName TEXT, CategoryID INTEGER, Price INTEGER, Stock INTEGER);
+                INSERT INTO Products VALUES (1, 'Sertifikasi QA', 2, 19000, 999), (2, 'SIDESA Starter Kit', 1, 79000, 50);
+                CREATE TABLE Orders (OrderID INTEGER PRIMARY KEY, CustomerID INTEGER, ProductID INTEGER, Quantity INTEGER, TotalAmount INTEGER, OrderDate TEXT, Status TEXT);
+                INSERT INTO Orders VALUES (1001, 101, 1, 1, 19000, '2026-12-01', 'paid'), (1002, 103, 2, 1, 79000, '2026-12-03', 'paid');
+            `);
+            return db;
+        }
+
+        function escapeTextHtml(str) {
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        async function runChallengeVerification() {
+            const code = document.getElementById('challengeCodeInput').value || '';
+            const outBox = document.getElementById('challengeOutputBox');
+            const btn = document.getElementById('btnVerifyChallenge');
+            outBox.style.display = 'block';
+            btn.disabled = true;
+            outBox.innerHTML = '<div class="text-primary fw-semibold"><i class="fa-solid fa-spinner fa-spin me-1"></i> Menjalankan test case otomatis...</div>';
+
+            const results = [];
+            const mode = CHALLENGE_CFG.verify_mode || 'pattern';
+            const tests = CHALLENGE_CFG.tests || [];
+            let extraNote = '';
+
+            try {
+                if (mode === 'dom') {
+                    const iframe = document.createElement('iframe');
+                    iframe.style.cssText = 'position:fixed;left:-9999px;width:900px;height:600px;visibility:hidden;';
+                    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+                    document.body.appendChild(iframe);
+                    const doc = iframe.contentDocument || iframe.contentWindow.document;
+                    const win = iframe.contentWindow;
+                    doc.open();
+                    doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' + code + '</body></html>');
+                    doc.close();
+                    await new Promise(r => setTimeout(r, 60));
+
+                    for (const t of tests) {
+                        let pass = false;
+                        try {
+                            pass = Boolean(new Function('doc', 'win', 'return (' + t.expr + ')')(doc, win));
+                        } catch (e) { pass = false; }
+                        results.push({ label: t.label, pass });
+                    }
+                    document.body.removeChild(iframe);
+                } else if (mode === 'js_eval') {
+                    for (const t of tests) {
+                        let pass = false;
+                        try {
+                            const fn = new Function(code + '\n; return (' + t.expr + ');');
+                            pass = Boolean(fn());
+                        } catch (e) { pass = false; }
+                        results.push({ label: t.label, pass });
+                    }
+                } else if (mode === 'python') {
+                    const py = await getLearnPyodide();
+                    py.globals.set('_ch_code', code);
+                    py.globals.set('_ch_asserts', tests.map(t => t.py_assert || ''));
+                    const pyRes = JSON.parse(await py.runPythonAsync(`
+import sys, io, json, traceback
+_out = io.StringIO()
+_old = sys.stdout
+sys.stdout = _out
+ns = {"__name__": "__main__"}
+err_msg = ""
+compiled_ok = True
+try:
+    exec(compile(_ch_code, "challenge.py", "exec"), ns)
+except Exception as e:
+    compiled_ok = False
+    err_msg = str(e)
+finally:
+    sys.stdout = _old
+stdout_txt = _out.getvalue()
+checks = []
+for a in _ch_asserts:
+    if not compiled_ok:
+        checks.append(False)
+    elif a == "":
+        checks.append(len(stdout_txt.strip()) > 0)
+    else:
+        try:
+            checks.append(bool(eval(a, ns)))
+        except Exception:
+            checks.append(False)
+json.dumps({"checks": checks, "stdout": stdout_txt, "err": err_msg})
+`));
+                    extraNote = pyRes.err ? ('Python Error: ' + pyRes.err) : (pyRes.stdout ? 'Output Python: ' + pyRes.stdout.trim() : '');
+                    tests.forEach((t, idx) => results.push({ label: t.label, pass: Boolean(pyRes.checks[idx]) }));
+                } else if (mode === 'sql') {
+                    const db = await getLearnSqlDb();
+                    let norm = code
+                        .replace(/^\s*SHOW\s+TABLES\s*;?/gim, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';")
+                        .replace(/^\s*(?:DESCRIBE|DESC)\s+([a-zA-Z0-9_]+)\s*;?/gim, "PRAGMA table_info($1);");
+                    let cols = '', rows = [], changes = 0, sqlErr = '';
+                    try {
+                        const resSets = db.exec(norm);
+                        changes = db.getRowsModified();
+                        if (resSets.length > 0) {
+                            cols = resSets[0].columns.join(',');
+                            rows = resSets[0].values;
+                        }
+                    } catch (e) {
+                        sqlErr = e.message || String(e);
+                    } finally {
+                        db.close();
+                    }
+                    if (sqlErr) {
+                        extraNote = 'SQL Error: ' + sqlErr;
+                        tests.forEach(t => results.push({ label: t.label, pass: false }));
+                    } else {
+                        extraNote = 'Hasil SQLite: ' + rows.length + ' baris dikembalikan.';
+                        for (const t of tests) {
+                            let pass = false;
+                            try {
+                                pass = Boolean(new Function('cols', 'rows', 'changes', 'return (' + t.sql_check + ')')(cols, rows, changes));
+                            } catch (e) { pass = false; }
+                            results.push({ label: t.label, pass });
+                        }
+                    }
+                } else {
+                    const trimmedStarter = (CHALLENGE_CFG.starter_code || '').trim();
+                    for (const t of tests) {
+                        let pass = false;
+                        if (t.require_modified) {
+                            pass = code.trim().length > 10 && code.trim() !== trimmedStarter;
+                        } else if (t.regex) {
+                            pass = new RegExp(t.regex, 'i').test(code);
+                        }
+                        results.push({ label: t.label, pass });
+                    }
+                }
+            } catch (err) {
+                extraNote = 'Gagal menjalankan verifier: ' + (err.message || err);
+            } finally {
+                btn.disabled = false;
+            }
+
+            const passedCount = results.filter(r => r.pass).length;
+            const allPassed = results.length > 0 && passedCount === results.length;
+
+            let html = `<div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="${allPassed ? 'text-success' : 'text-danger'}">
+                    ${allPassed ? '<i class="fa-solid fa-trophy me-1"></i> Semua Test Case Lulus (' + passedCount + '/' + results.length + ')!' : '<i class="fa-solid fa-circle-xmark me-1"></i> ' + passedCount + ' dari ' + results.length + ' Test Case Lulus'}
+                </strong>
+            </div>`;
+            if (extraNote) {
+                html += `<div class="mb-2 px-2 py-1 rounded bg-white border font-monospace" style="font-size:0.78rem;">${escapeTextHtml(extraNote)}</div>`;
+            }
+            html += '<div class="d-flex flex-column gap-1">';
+            results.forEach(r => {
+                html += `<div class="d-flex align-items-center gap-2 ${r.pass ? 'text-success' : 'text-danger'}">
+                    <i class="fa-solid ${r.pass ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
+                    <span>${escapeTextHtml(r.label)}</span>
+                </div>`;
+            });
+            html += '</div>';
+            outBox.innerHTML = html;
+
+            if (allPassed) {
+                localStorage.setItem(CHALLENGE_DONE_KEY, '1');
+                const badge = document.getElementById('challengeSolvedBadge');
+                if (badge) badge.style.display = 'inline-block';
+            }
+        }
+
+        // =====================================================================
+        // PER-TOPIC Q&A FORUM CLIENT
+        // =====================================================================
+        function toggleAskForm() {
+            const box = document.getElementById('forumAskBox');
+            if (box) box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+        }
+
+        async function loadTopicForum() {
+            const container = document.getElementById('forumThreadsContainer');
+            const badge = document.getElementById('forumCountBadge');
+            const sort = document.getElementById('forumSortSelect')?.value || 'recent';
+            if (!container) return;
+
+            try {
+                const res = await fetch(`api/topic_forum.php?course=${encodeURIComponent(COURSE_KEY)}&topic=${encodeURIComponent(TOPIC_KEY)}&sort=${encodeURIComponent(sort)}`);
+                const data = await res.json();
+                if (data.status !== 'success') {
+                    container.innerHTML = '<div class="small text-muted">Diskusi belum tersedia saat ini.</div>';
+                    return;
+                }
+                const list = data.questions || [];
+                if (badge) badge.innerText = list.length + ' Pertanyaan';
+
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="p-4 text-center rounded-3 bg-light border border-dashed text-muted small">
+                        <i class="fa-regular fa-comment-dots fs-4 mb-2 d-block text-primary"></i>
+                        Belum ada diskusi di topik ini. Klik <strong>Tanya Pertanyaan</strong> untuk menjadi yang pertama berdiskusi!
+                    </div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(q => {
+                    const repliesHtml = (q.replies || []).map(r => `
+                        <div class="mt-2 p-2 rounded-3 bg-white border ${r.is_accepted ? 'border-success' : ''}">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small fw-bold text-navy">
+                                    ${escapeTextHtml(r.author_name)}
+                                    ${(r.author_role === 'admin' || r.author_role === 'partner') ? '<span class="badge bg-success ms-1" style="font-size:0.65rem;">Mentor</span>' : ''}
+                                </span>
+                                <small class="text-muted" style="font-size:0.7rem;">${escapeTextHtml(r.created_at)}</small>
+                            </div>
+                            <div class="small text-secondary">${escapeTextHtml(r.body).replace(/\n/g, '<br>')}</div>
+                            ${r.code_snippet ? `<pre class="mt-1 mb-0 p-2 rounded bg-dark text-light font-monospace" style="font-size:0.76rem;white-space:pre-wrap;">${escapeTextHtml(r.code_snippet)}</pre>` : ''}
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="border rounded-3 p-3 bg-light bg-opacity-50">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <h6 class="fw-bold text-navy mb-1">${escapeTextHtml(q.title)}</h6>
+                                    <div class="small text-muted" style="font-size:0.75rem;">
+                                        Oleh <strong>${escapeTextHtml(q.author_name)}</strong> • ${escapeTextHtml(q.created_at)}
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleForumUpvote(${q.id})" class="btn btn-sm ${q.voted ? 'btn-primary' : 'btn-outline-primary'} rounded-pill px-2 py-1 flex-shrink-0" style="font-size:0.75rem;">
+                                    <i class="fa-solid fa-thumbs-up me-1"></i> ${q.upvotes}
+                                </button>
+                            </div>
+                            <p class="small text-dark mb-2" style="line-height:1.6;">${escapeTextHtml(q.body).replace(/\n/g, '<br>')}</p>
+                            ${q.code_snippet ? `<pre class="p-2 rounded bg-dark text-light font-monospace mb-2" style="font-size:0.78rem;white-space:pre-wrap;">${escapeTextHtml(q.code_snippet)}</pre>` : ''}
+                            <div class="ps-3 border-start border-2 border-primary-subtle">
+                                ${repliesHtml}
+                                <div class="mt-2">
+                                    <button type="button" onclick="document.getElementById('replyBox-${q.id}').style.display = 'block'" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="font-size:0.78rem;">
+                                        <i class="fa-solid fa-reply me-1"></i> Balas Diskusi (${(q.replies || []).length})
+                                    </button>
+                                    <div id="replyBox-${q.id}" class="mt-2" style="display:none;">
+                                        ${IS_LOGGED_IN ? `
+                                            <textarea id="replyBody-${q.id}" class="form-control form-control-sm mb-1" rows="2" placeholder="Tulis jawaban atau bantuan Anda..."></textarea>
+                                            <button type="button" onclick="submitForumReply(${q.id})" class="btn btn-sm btn-primary rounded-pill px-3">Kirim Balasan</button>
+                                        ` : `<a href="login.php" class="small fw-bold text-primary">Login untuk membalas pertanyaan ini &raquo;</a>`}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="small text-muted">Gagal memuat diskusi topik.</div>';
+            }
+        }
+
+        async function submitForumQuestion() {
+            const title = document.getElementById('forumQTitle')?.value.trim() || '';
+            const body = document.getElementById('forumQBody')?.value.trim() || '';
+            const code_snippet = document.getElementById('forumQCode')?.value.trim() || '';
+            const res = await fetch('api/topic_forum.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'create_question', course: COURSE_KEY, topic: TOPIC_KEY, title, body, code_snippet })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                document.getElementById('forumQTitle').value = '';
+                document.getElementById('forumQBody').value = '';
+                document.getElementById('forumQCode').value = '';
+                toggleAskForm();
+                loadTopicForum();
+            } else {
+                alert(data.message || 'Gagal mengirim pertanyaan.');
+            }
+        }
+
+        async function submitForumReply(questionId) {
+            const body = document.getElementById('replyBody-' + questionId)?.value.trim() || '';
+            const res = await fetch('api/topic_forum.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'create_reply', question_id: questionId, body })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                loadTopicForum();
+            } else {
+                alert(data.message || 'Gagal mengirim balasan.');
+            }
+        }
+
+        async function toggleForumUpvote(questionId) {
+            const res = await fetch('api/topic_forum.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'toggle_upvote', question_id: questionId })
+            });
+            const data = await res.json();
+            if (data.status === 'success') {
+                loadTopicForum();
+            }
+        }
 
         function copyLessonShareLink(url) {
             if (navigator.clipboard && window.isSecureContext) {

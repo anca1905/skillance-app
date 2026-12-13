@@ -221,6 +221,48 @@ $glossaryTerms = [
         'cat_name' => 'QA & Testing',
         'desc' => 'Pola desain test automation yang memisahkan selector elemen UI ke dalam kelas/objek halaman terpisah agar skrip E2E Playwright tetap rapi dan mudah dirawat saat UI berubah.',
         'example' => 'await loginPage.isiKredensial("qa@skillance.cloud", "Rahasia123");\nawait expect(page.getByRole("heading")).toBeVisible();'
+    ],
+    [
+        'term' => 'Pull Request & Merge Conflict (Git)',
+        'cat' => 'devops',
+        'cat_name' => 'Git & DevOps',
+        'desc' => 'Pull Request adalah ajuan tinjauan kode sebelum cabang fitur digabung ke main. Merge Conflict muncul jika dua cabang mengubah baris sama sehingga penanda <<< === >>> harus diselesaikan manual.',
+        'example' => 'git switch -c feat/api-baru\ngit add . && git commit -m "feat: endpoint baru"\ngit push -u origin feat/api-baru'
+    ],
+    [
+        'term' => 'Eloquent Eager Loading & Sanctum (Laravel)',
+        'cat' => 'backend',
+        'cat_name' => 'Backend',
+        'desc' => 'Eager Loading (with()) mencegah masalah N+1 query pada relasi tabel ORM Laravel, sedangkan Laravel Sanctum menerbitkan Bearer API token ringan untuk SPA dan Mobile App.',
+        'example' => '$orders = Order::with("user")->paginate(15);\n$token = $user->createToken("mobile")->plainTextToken;'
+    ],
+    [
+        'term' => 'Docker Container & Volume',
+        'cat' => 'devops',
+        'cat_name' => 'Git & DevOps',
+        'desc' => 'Docker Container membungkus aplikasi beserta dependensi runtime agar identik di semua mesin. Volume dipakai menyimpan data database secara persisten saat container di-restart.',
+        'example' => 'services:\n  db:\n    image: mysql:8.0\n    volumes:\n      - mysql_data:/var/lib/mysql'
+    ],
+    [
+        'term' => 'XLOOKUP, Pivot & Window Function (Data Analytics)',
+        'cat' => 'data_ai',
+        'cat_name' => 'Data & AI',
+        'desc' => 'XLOOKUP & PivotTable mempercepat rekap spreadsheet bisnis, sementara SQL Window Function (OVER PARTITION BY) menghitung peringkat/akumulasi tanpa melebur baris transaksi.',
+        'example' => 'SELECT nama, kota, RANK() OVER (PARTITION BY kota ORDER BY omzet DESC) FROM sales;'
+    ],
+    [
+        'term' => 'RAG (Retrieval-Augmented Generation)',
+        'cat' => 'data_ai',
+        'cat_name' => 'Data & AI',
+        'desc' => 'Arsitektur AI yang mengambil potongan dokumen paling relevan lewat Vector Embedding Search lalu menyisipkannya ke prompt LLM agar jawaban faktual dan minim halusinasi.',
+        'example' => 'User Query -> Vector Search Top-3 Chunks -> System Prompt + Context -> LLM JSON/Text'
+    ],
+    [
+        'term' => 'IDOR, XSS & CSRF (OWASP Secure Coding)',
+        'cat' => 'security',
+        'cat_name' => 'Cybersecurity',
+        'desc' => 'IDOR terjadi bila server lupa memeriksa kepemilikan ID objek; XSS menyisipkan skrip berbahaya di HTML; CSRF memicu aksi ilegal lewat sesi user yang sedang aktif.',
+        'example' => '// Tutup IDOR di server:\nWHERE id = ? AND user_id = $_SESSION["user_id"];\n// Tutup XSS:\necho htmlspecialchars($input, ENT_QUOTES, "UTF-8");'
     ]
 ];
 ?>
@@ -336,6 +378,8 @@ $glossaryTerms = [
             <button type="button" class="category-filter-btn" data-category="mobile" onclick="filterGlossary('mobile', this)">Mobile & UI/UX</button>
             <button type="button" class="category-filter-btn" data-category="devops" onclick="filterGlossary('devops', this)">Git & DevOps</button>
             <button type="button" class="category-filter-btn" data-category="qa" onclick="filterGlossary('qa', this)">QA &amp; Testing</button>
+            <button type="button" class="category-filter-btn" data-category="data_ai" onclick="filterGlossary('data_ai', this)">Data &amp; AI</button>
+            <button type="button" class="category-filter-btn" data-category="security" onclick="filterGlossary('security', this)">Cybersecurity</button>
         </div>
 
         <div class="d-flex justify-content-between align-items-center mb-3">
