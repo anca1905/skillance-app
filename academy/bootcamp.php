@@ -619,16 +619,16 @@ $seoDesc = 'Bootcamp online praktis model Dicoding di Skillance Academy: Sekali 
                                 <small class="text-muted">Jika ada catatan revisi, Anda diberikan kesempatan memperbaiki. Jika memenuhi standar, Anda langsung dinyatakan <strong>Lulus</strong>!</small>
                             </div>
                         </div>
-                        <div class="d-flex flex-column gap-3 mb-4">
-                            <div class="p-3 rounded-3 bg-white border shadow-xs">
-                                <label class="form-label small fw-bold text-navy mb-2"><i class="fa-solid fa-magnifying-glass text-primary me-1"></i> Lacak Status &amp; Catatan Reviewer</label>
-                                <div class="input-group input-group-sm">
-                                    <input type="text" id="trackSubInput" class="form-control font-monospace text-uppercase" placeholder="Masukkan Kode (cth: SUB-2026-1234)">
-                                    <button type="button" onclick="trackBootcampSubmission()" class="btn btn-navy text-white fw-bold px-3" style="background:#0d2e5c;">Cek</button>
-                                </div>
-                                <div id="trackSubResult" class="mt-2 small"></div>
-                            </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-white border shadow-xs mb-4">
+                        <label class="form-label small fw-bold text-navy mb-2"><i class="fa-solid fa-magnifying-glass text-primary me-1"></i> Lacak Status &amp; Catatan Reviewer</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="trackSubInput" class="form-control font-monospace text-uppercase" placeholder="Masukkan Kode (cth: SUB-2026-1234)">
+                            <button type="button" onclick="trackBootcampSubmission()" class="btn btn-navy text-white fw-bold px-3" style="background:#0d2e5c;">Cek</button>
                         </div>
+                        <div id="trackSubResult" class="mt-2 small"></div>
+                    </div>
                 </div>
 
                 <!-- FORM SUBMISSION -->
