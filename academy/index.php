@@ -683,131 +683,176 @@ $seoBreadcrumbs = [
                 </div>
 
                 <!-- CARD 7: QA & SOFTWARE TESTING -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #f0fdfa; color: #0d9488; border: 1px solid #99f6e4;">
-                                <i class="fa-solid fa-vial-circle-check"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #ccfbf1; color: #0f766e;">Quality Engineering</span>
+                        <div class="course-icon-badge" style="background: #f0fdfa; color: #0d9488;">
+                            <i class="fa-solid fa-vial-circle-check"></i>
                         </div>
-                        <h3 class="course-title">QA &amp; Software Testing</h3>
-                        <p class="course-desc">Kuasai Manual Testing (ISTQB, EP/BVA), Bug Reporting, Unit Test/TDD, API Postman, E2E Playwright, Performance k6 &amp; Security OWASP dengan lab interaktif.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #ccfbf1; color: #0f766e;">Quality Engineering</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 18 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">QA &amp; Software Testing</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Kuasai Manual Testing (ISTQB, EP/BVA), Bug Reporting, Unit Test/TDD, API Postman, E2E Playwright, Performance k6 &amp; Security OWASP dengan lab interaktif.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
                             <a href="learn.php?c=qa" class="btn-learn flex-grow-1">
                                 Mulai Belajar &raquo;
                             </a>
-                            <a href="tryit.php?c=qa" class="btn-tryit-outline" title="Coba Simulasi QA Lab">
-                                <i class="fa-solid fa-vial"></i>
+                            <a href="tryit.php?c=qa" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
                             </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 8: GIT & GITHUB -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa;">
-                                <i class="fa-brands fa-git-alt"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #ffedd5; color: #c2410c;">Wajib Kerja Tim</span>
+                        <div class="course-icon-badge" style="background: #fff7ed; color: #ea580c;">
+                            <i class="fa-brands fa-git-alt"></i>
                         </div>
-                        <h3 class="course-title">Git, GitHub &amp; Kolaborasi</h3>
-                        <p class="course-desc">Pelajari Staging, Commit rapi, Branching, cara tenang membereskan Merge Conflict, Pull Request, Stash, hingga perlindungan secrets `.gitignore`.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #ffedd5; color: #c2410c;">Wajib Kerja Tim</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">Git, GitHub &amp; Kolaborasi</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Pelajari Staging, Commit rapi, Branching, cara tenang membereskan Merge Conflict, Pull Request, Stash, hingga perlindungan secrets <code>.gitignore</code>.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=git" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=git" class="btn-tryit-outline" title="Coba Lab Git"><i class="fa-brands fa-git-alt"></i></a>
+                            <a href="learn.php?c=git" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=git" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 9: LARAVEL 11 & REST API -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">
-                                <i class="fa-brands fa-laravel"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #fee2e2; color: #b91c1c;">Framework &amp; API</span>
+                        <div class="course-icon-badge" style="background: #fef2f2; color: #dc2626;">
+                            <i class="fa-brands fa-laravel"></i>
                         </div>
-                        <h3 class="course-title">Laravel 11 &amp; Express API</h3>
-                        <p class="course-desc">Kuasai arsitektur MVC Laravel 11, Eloquent Anti N+1, Validation &amp; Middleware RBAC, Sanctum API, Queue, serta pembanding Node.js Express.js.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #fee2e2; color: #b91c1c;">Framework &amp; API</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">Laravel 11 &amp; Express API</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Kuasai arsitektur MVC Laravel 11, Eloquent Anti N+1, Validation &amp; Middleware RBAC, Sanctum API, Queue, serta pembanding Node.js Express.js.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=laravel" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=laravel" class="btn-tryit-outline" title="Coba Lab Laravel"><i class="fa-brands fa-laravel"></i></a>
+                            <a href="learn.php?c=laravel" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=laravel" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 10: DEVOPS DASAR & VPS NGINX -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">
-                                <i class="fa-solid fa-server"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #e0f2fe; color: #0369a1;">Linux, Docker &amp; VPS</span>
+                        <div class="course-icon-badge" style="background: #f0f9ff; color: #0284c7;">
+                            <i class="fa-solid fa-server"></i>
                         </div>
-                        <h3 class="course-title">DevOps &amp; VPS Deployment</h3>
-                        <p class="course-desc">Dari perintah Linux CLI &amp; chmod, Nginx Reverse Proxy, SSL HTTPS gratis, Docker &amp; Compose, GitHub Actions, hingga monitoring &amp; backup VPS.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #e0f2fe; color: #0369a1;">Linux, Docker &amp; VPS</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">DevOps &amp; VPS Deployment</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Dari perintah Linux CLI &amp; chmod, Nginx Reverse Proxy, SSL HTTPS gratis, Docker &amp; Compose, GitHub Actions, hingga monitoring &amp; backup VPS.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=devops" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=devops" class="btn-tryit-outline" title="Coba Lab DevOps"><i class="fa-solid fa-server"></i></a>
+                            <a href="learn.php?c=devops" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=devops" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 11: DATA ANALYTICS & BISNIS -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;">
-                                <i class="fa-solid fa-chart-line"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #dcfce7; color: #15803d;">Bisnis &amp; Non-IT</span>
+                        <div class="course-icon-badge" style="background: #f0fdf4; color: #16a34a;">
+                            <i class="fa-solid fa-chart-line"></i>
                         </div>
-                        <h3 class="course-title">Data Analytics &amp; BI</h3>
-                        <p class="course-desc">Kuasai Excel (XLOOKUP, SUMIFS, Pivot), SQL Analytics &amp; Cohort, Python Pandas, statistik EDA, dan dashboard interaktif Looker Studio / Power BI.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #dcfce7; color: #15803d;">Bisnis &amp; Non-IT</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">Data Analytics &amp; BI</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Kuasai Excel (XLOOKUP, SUMIFS, Pivot), SQL Analytics &amp; Cohort, Python Pandas, statistik EDA, dan dashboard interaktif Looker Studio / Power BI.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=data_analytics" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=data_analytics" class="btn-tryit-outline" title="Coba Lab Analytics"><i class="fa-solid fa-chart-line"></i></a>
+                            <a href="learn.php?c=data_analytics" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=data_analytics" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 12: AI ENGINEERING & OTOMASI -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe;">
-                                <i class="fa-solid fa-robot"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #ede9fe; color: #6d28d9;">LLM, RAG &amp; Otomasi</span>
+                        <div class="course-icon-badge" style="background: #f5f3ff; color: #7c3aed;">
+                            <i class="fa-solid fa-robot"></i>
                         </div>
-                        <h3 class="course-title">AI Engineering Praktis</h3>
-                        <p class="course-desc">Bangun fitur AI nyata: Prompt Engineering JSON Schema, API Gemini/OpenAI aman, Vector Embeddings, RAG anti-halusinasi, Tool Calling &amp; optimasi biaya.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #ede9fe; color: #6d28d9;">LLM, RAG &amp; Otomasi</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">AI Engineering Praktis</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Bangun fitur AI nyata: Prompt Engineering JSON Schema, API Gemini/OpenAI aman, Vector Embeddings, RAG anti-halusinasi, Tool Calling &amp; optimasi biaya.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=ai_engineering" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=ai_engineering" class="btn-tryit-outline" title="Coba Lab AI"><i class="fa-solid fa-robot"></i></a>
+                            <a href="learn.php?c=ai_engineering" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=ai_engineering" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
 
                 <!-- CARD 13: CYBERSECURITY & SECURE CODING -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-md-6 col-lg-4">
                     <div class="course-card">
-                        <div class="course-card-header">
-                            <div class="course-icon-box" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">
-                                <i class="fa-solid fa-shield-halved"></i>
-                            </div>
-                            <span class="course-badge-tag" style="background: #fee2e2; color: #991b1b;">OWASP Security</span>
+                        <div class="course-icon-badge" style="background: #fef2f2; color: #b91c1c;">
+                            <i class="fa-solid fa-shield-halved"></i>
                         </div>
-                        <h3 class="course-title">Cybersecurity &amp; Secure Code</h3>
-                        <p class="course-desc">Tutup celah fatal web &amp; API menurut OWASP Top 10: SQL Injection, XSS/CSRF, IDOR, Session Hijacking, hashing Bcrypt, upload aman &amp; hardening server.</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge fw-bold" style="background: #fee2e2; color: #991b1b;">OWASP Security</span>
+                            <small class="text-muted"><i class="fa-solid fa-book-open me-1"></i> 12 Topik</small>
+                        </div>
+                        <h4 class="fw-bold text-navy mb-2">Cybersecurity &amp; Secure Code</h4>
+                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                            Tutup celah fatal web &amp; API menurut OWASP Top 10: SQL Injection, XSS/CSRF, IDOR, Session Hijacking, hashing Bcrypt, upload aman &amp; hardening server.
+                        </p>
                         <div class="d-flex gap-2 pt-3 border-top">
-                            <a href="learn.php?c=cybersecurity" class="btn-learn flex-grow-1">Mulai Belajar &raquo;</a>
-                            <a href="tryit.php?c=cybersecurity" class="btn-tryit-outline" title="Coba Lab Security"><i class="fa-solid fa-shield-halved"></i></a>
+                            <a href="learn.php?c=cybersecurity" class="btn-learn flex-grow-1">
+                                Mulai Belajar &raquo;
+                            </a>
+                            <a href="tryit.php?c=cybersecurity" class="btn-tryit-outline" title="Coba Kode Langsung">
+                                <i class="fa-solid fa-code"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
